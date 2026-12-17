@@ -1,0 +1,10 @@
+# Task data and scripts run inside Linux containers and are compared byte for byte:
+# keep LF everywhere, never convert on checkout.
+* text=auto eol=lf
+*.gz binary
+*.png binary
+*.jpg binary
+*.bin binary
+*.dat binary
+*.woff2 binary
+*.pdf binary
