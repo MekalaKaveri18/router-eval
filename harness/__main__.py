@@ -91,7 +91,7 @@ def cmd_run(args, cfg):
     tasks = load_tasks(args.tasks_dir, _csv(args.tasks))
     limits = Limits(max_steps=args.max_steps, max_tokens=args.max_tokens)
     run(cfg, models, tasks, args.attempts, args.sandbox, args.run, budget_usd=args.budget_usd,
-        parallel=args.parallel, limits=limits)
+        parallel=args.parallel, limits=limits, hard_budget_usd=args.hard_budget_usd)
     write_report(args.run, cfg["reference"], models)
     print(f"\nwrote {args.run}/results.md and {args.run}/labels.jsonl")
     return 0
@@ -122,7 +122,10 @@ def main(argv=None):
     r.add_argument("--tasks")
     r.add_argument("--attempts", type=int, default=2)
     r.add_argument("--sandbox", default="docker", choices=["docker", "local"])
-    r.add_argument("--budget-usd", type=float, default=None)
+    r.add_argument("--budget-usd", type=float, default=None,
+                   help="soft limit: warn and start no new attempts once the run folder has spent this")
+    r.add_argument("--hard-budget-usd", type=float, default=None,
+                   help="hard limit: no model call starts if its worst case could pass this")
     r.add_argument("--parallel", type=int, default=1)
     r.add_argument("--max-steps", type=int, default=40)
     r.add_argument("--max-tokens", type=int, default=200_000, help="stop when one call's context reaches this")

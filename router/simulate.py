@@ -30,7 +30,7 @@ def _outcomes(attempts):
     """(task, model) -> (mean pass rate, mean cost per attempt, attempts)"""
     by = defaultdict(list)
     for a in attempts:
-        if a["status"] != "error":
+        if a["status"] not in ("error", "budget_cap"):
             by[(a["task_id"], a["model"])].append(a)
     return {k: (sum(x["passed"] for x in v) / len(v), sum(x["cost_usd"] for x in v) / len(v), len(v))
             for k, v in by.items()}

@@ -18,9 +18,59 @@ class Limits:
     command_timeout: int = 120
 
 
-def run_agent(provider, sandbox, task, spec, limits):
+class SpendTracker:
+    """Shared money counter for a run (thread-safe).
+
+    soft_usd: once crossed, a warning is logged and no new attempts start.
+    hard_usd: no model call starts if its worst case could push the total past this.
+    """
+
+    def __init__(self, already_spent=0.0, soft_usd=None, hard_usd=None, log=print):
+        import threading
+        self.spent = already_spent
+        self.soft = soft_usd
+        self.hard = hard_usd
+        self.log = log
+        self.warned = soft_usd is not None and already_spent >= soft_usd
+        self._lock = threading.Lock()
+
+    def can_start_attempt(self):
+        with self._lock:
+            return self.soft is None or self.spent < self.soft
+
+    def can_spend(self, worst_case_usd):
+        with self._lock:
+            return self.hard is None or self.spent + worst_case_usd <= self.hard
+
+    def add(self, usd):
+        with self._lock:
+            self.spent += usd
+            crossed = self.soft is not None and not self.warned and self.spent >= self.soft
+            if crossed:
+                self.warned = True
+        if crossed:
+            self.log(f"BUDGET WARNING: spent ${self.spent:.4f}, past the ${self.soft:.2f} soft limit. "
+                     "No new attempts will start.")
+
+
+def worst_case_call_usd(spec, last_context_tokens, max_output_tokens):
+    """Upper bound for the next call: the whole context billed as fresh input at the
+    highest input rate, plus a full max_tokens of output."""
+    price = spec["price"]
+    prompt = last_context_tokens + 12_000  # room for the next tool output and the instructions
+    in_rate = max(price["in"], price.get("cache_write", price["in"]))
+    out_rate = price["out"]
+    lc = price.get("long_context")
+    if lc:
+        in_rate, out_rate = max(in_rate, lc["in"]), max(out_rate, lc["out"])
+    return (prompt * in_rate + max_output_tokens * out_rate) / 1e6 * spec.get("eur_to_usd", 1.0)
+
+
+def run_agent(provider, sandbox, task, spec, limits, tracker=None):
     """Run one attempt. Returns a summary dict that includes the full trace."""
     provider.start(SYSTEM_PROMPT, task.prompt)
+    last_context = 0
+    max_out = getattr(provider, "max_tokens", 16000) or 0
     totals = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0}
     cost = 0.0
     trace = []
@@ -28,6 +78,9 @@ def run_agent(provider, sandbox, task, spec, limits):
     started = time.monotonic()
 
     for step in range(1, limits.max_steps + 1):
+        if tracker is not None and not tracker.can_spend(worst_case_call_usd(spec, last_context, max_out)):
+            status, error = "budget_cap", "stopped: the next call could pass the hard budget limit"
+            break  # no call was made, so nothing goes in the trace
         t0 = time.monotonic()
         try:
             r = provider.step()
@@ -37,6 +90,9 @@ def run_agent(provider, sandbox, task, spec, limits):
             break
         call_cost = cost_usd(spec, r.usage)
         cost += call_cost
+        if tracker is not None:
+            tracker.add(call_cost)
+        last_context = r.usage.get("prompt_total", 0) + r.usage.get("output", 0)
         for k in totals:
             totals[k] += r.usage.get(k, 0)
         entry = {"step": step, "stop_reason": r.stop_reason, "text": r.text, "usage": r.usage,

@@ -21,7 +21,7 @@ from .tasks import TASK_TYPES
 def build_labels(attempts, reference):
     by = defaultdict(list)
     for a in attempts:
-        if a["status"] == "error":
+        if a["status"] in ("error", "budget_cap"):
             continue
         by[(a["task_id"], a["model"])].append(a)
 
@@ -100,8 +100,11 @@ def write_report(run_dir, reference, model_order=None):
         models.remove(reference)
         models.insert(0, reference)
     tasks = sorted({r["task_id"] for r in rows})
-    errors = [a for a in attempts if a["status"] == "error"]
+    errors = [a for a in attempts if a["status"] in ("error", "budget_cap")]
     total = sum(a["cost_usd"] for a in attempts)
+    ledger = run_dir / "spend.json"
+    if ledger.exists():
+        total = max(total, json.loads(ledger.read_text(encoding="utf-8")).get("spent_usd", 0.0))
 
     out = [f"# Results: {run_dir.name}", "",
            f"Reference model: **{reference}**. {len(tasks)} tasks, {len(models)} models, "

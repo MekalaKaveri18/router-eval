@@ -114,6 +114,25 @@ def test_step_and_token_caps():
         sb.close()
 
 
+def test_spend_tracker_soft_warning_and_hard_stop():
+    from harness.agent import SpendTracker
+    task = TASKS["bugfix-ttl-cache"]
+    spec = MODELS["models"]["opus-5.5-high"]
+    logs = []
+    tracker = SpendTracker(0.0, soft_usd=0.1, hard_usd=1.0, log=logs.append)
+    sb = LocalSandbox()
+    try:
+        sb.start(task.repo)
+        r = run_agent(_LoopingProvider(150_000), sb, task, spec, Limits(max_steps=40, max_tokens=10_000_000),
+                      tracker)
+    finally:
+        sb.close()
+    assert r["status"] == "budget_cap" and r["steps"] == 1  # call 1 costs $0.60; call 2 could pass $1
+    assert math.isclose(tracker.spent, 0.6) and tracker.spent <= 1.0
+    assert sum("BUDGET WARNING" in m for m in logs) == 1
+    assert not tracker.can_start_attempt()
+
+
 # ---------------------------------------------------------------- report
 def _att(task, ttype, model, k, passed, cost=0.01, status="completed"):
     return {"task_id": task, "task_type": ttype, "model": model, "attempt": k, "passed": passed,

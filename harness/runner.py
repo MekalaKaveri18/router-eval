@@ -10,7 +10,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from .agent import Limits, run_agent
+from .agent import Limits, SpendTracker, run_agent
 from .providers import make_provider
 from .sandbox import make_sandbox
 from .tasks import score
@@ -28,7 +28,7 @@ def load_attempts(run_dir):
     return out
 
 
-def run_one(model_key, spec, task, k, sandbox_kind, limits, run_dir):
+def run_one(model_key, spec, task, k, sandbox_kind, limits, run_dir, tracker=None):
     sb = make_sandbox(sandbox_kind)
     scorer = None
     started = time.time()
@@ -38,7 +38,7 @@ def run_one(model_key, spec, task, k, sandbox_kind, limits, run_dir):
         provider = make_provider(spec)
         if getattr(provider, "needs_solution", False):
             provider.solution_path = sb.put_solution(task.solution)
-        res = run_agent(provider, sb, task, spec, limits)
+        res = run_agent(provider, sb, task, spec, limits, tracker)
         if res["status"] == "error":
             passed, check_out = False, ""
         elif sandbox_kind == "docker":
@@ -75,13 +75,35 @@ def run_one(model_key, spec, task, k, sandbox_kind, limits, run_dir):
     return record
 
 
+RERUN_STATUSES = ("error", "budget_cap")
+
+
+class LedgerTracker(SpendTracker):
+    """SpendTracker that keeps the run folder's running total in spend.json after
+    every call, so money spent by attempts that are later re-run is never forgotten."""
+
+    def __init__(self, path, soft_usd=None, hard_usd=None, log=print):
+        self.path = Path(path)
+        already = 0.0
+        if self.path.exists():
+            with open(self.path, encoding="utf-8") as f:
+                already = json.load(f).get("spent_usd", 0.0)
+        super().__init__(already, soft_usd, hard_usd, log)
+
+    def add(self, usd):
+        super().add(usd)
+        with self._lock:
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"spent_usd": round(self.spent, 6)}), encoding="utf-8")
+            tmp.replace(self.path)
+
+
 def run(models_cfg, model_keys, tasks, attempts, sandbox_kind, run_dir, budget_usd=None,
-        parallel=1, limits=None, log=print):
+        parallel=1, limits=None, log=print, hard_budget_usd=None):
     limits = limits or Limits()
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
 
-    spent = 0.0
     todo = []
     for m in model_keys:
         for t in tasks:
@@ -90,26 +112,32 @@ def run(models_cfg, model_keys, tasks, attempts, sandbox_kind, run_dir, budget_u
                 if p.exists():
                     with open(p, encoding="utf-8") as f:
                         old = json.load(f)
-                    spent += old.get("cost_usd", 0.0)  # money spent counts even if the attempt errored
-                    if old.get("status") != "error":
+                    if old.get("status") not in RERUN_STATUSES:
                         continue
                 todo.append((m, t, k))
-    log(f"{len(todo)} attempts to run, {spent:.4f} USD already spent in this run folder")
+    tracker = LedgerTracker(run_dir / "spend.json", budget_usd, hard_budget_usd, log)
+    if not (run_dir / "spend.json").exists():
+        # Folders from before the ledger existed: start from what the attempt files record.
+        tracker.spent = sum(a.get("cost_usd", 0.0) for a in load_attempts(run_dir))
+    log(f"{len(todo)} attempts to run, ${tracker.spent:.4f} already spent in this run folder"
+        + (f"; soft limit ${budget_usd:.2f}" if budget_usd is not None else "")
+        + (f", hard limit ${hard_budget_usd:.2f}" if hard_budget_usd is not None else ""))
 
     lock = threading.Lock()
-    state = {"spent": spent, "stopped": False}
+    state = {"stopped": False}
 
     def job(m, t, k):
         with lock:
-            if budget_usd is not None and state["spent"] >= budget_usd:
+            if state["stopped"] or not tracker.can_start_attempt():
                 state["stopped"] = True
                 return None
-        rec = run_one(m, models_cfg["models"][m], t, k, sandbox_kind, limits, run_dir)
+        rec = run_one(m, models_cfg["models"][m], t, k, sandbox_kind, limits, run_dir, tracker)
         with lock:
-            state["spent"] += rec["cost_usd"]
+            if rec["status"] == "budget_cap":
+                state["stopped"] = True
             log(f"{m:<22} {t.id:<24} a{k}  {rec['status']:<10} "
                 f"{'PASS' if rec['passed'] else 'fail'}  ${rec['cost_usd']:.4f}  "
-                f"(run total ${state['spent']:.4f})")
+                f"(run total ${tracker.spent:.4f})")
         return rec
 
     with ThreadPoolExecutor(max_workers=max(1, parallel)) as pool:
@@ -126,9 +154,9 @@ def run(models_cfg, model_keys, tasks, attempts, sandbox_kind, run_dir, budget_u
             "tasks": sorted(set(old.get("tasks", [])) | {t.id for t in tasks}),
             "attempts": max(attempts, old.get("attempts", 0)),
             "sandbox": sandbox_kind, "reference": models_cfg["reference"],
-            "limits": vars(limits), "budget_usd": budget_usd}
+            "limits": vars(limits), "budget_usd": budget_usd, "hard_budget_usd": hard_budget_usd}
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
     if state["stopped"]:
-        log(f"Stopped early: budget of ${budget_usd} reached. Rerun the same command to continue.")
-    return state["spent"]
+        log(f"Stopped early at ${tracker.spent:.4f}: budget limit reached.")
+    return tracker.spent
