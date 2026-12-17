@@ -1,0 +1,7 @@
+{
+  "id": "refactor-settings-dataclass",
+  "type": "refactor",
+  "title": "Replace a dict config with a frozen dataclass",
+  "prompt": "The service passes its configuration around as a plain dict, and `svc/app.py` reads it with `cfg[\"...\"]` and `cfg.get(...)` everywhere. Replace the dict with a typed, immutable settings object:\n\n- In `svc/config.py`, add `@dataclass(frozen=True) class Settings` with the fields `host: str`, `port: int`, `use_tls: bool`, `timeout: float`, `retries: int`, `backoff: float` and `tags: tuple[str, ...]`.\n- `load_config(path)` and `parse_config(raw)` must return a `Settings` instead of a dict. Defaults and validation stay exactly as they are now, including the error types and messages.\n- `svc/app.py` must use attribute access (`cfg.port`) and must not index or `.get()` the config any more.\n\nThe outputs of `build_url`, `retry_delays` and `describe` must not change for any config. The tests are in `tests/`; update them where they build or inspect a config dict directly.",
+  "start_must_pass": ["python .hidden/check.py --part behavior"]
+}

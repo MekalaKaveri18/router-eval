@@ -1,0 +1,9 @@
+{
+  "id": "refactor-extract-pricing",
+  "type": "refactor",
+  "title": "Extract duplicated pricing logic into one module",
+  "prompt": "`shop/orders.py` and `shop/invoices.py` each have their own copy of the discount logic, the tax rates and the tax rounding. Extract that into a new module `shop/pricing.py` that provides:\n\n- `TAX_RATES`: a dict of country code -> tax rate\n- `compute_total(lines, discount_code, country)`: `lines` is a list of `(quantity, unit_price_cents)` tuples. It returns a dataclass `Totals` with int fields `subtotal`, `discount`, `tax` and `total`.\n\nThen make `orders.py` and `invoices.py` use `compute_total`, and delete their own copies (`TAX_RATES`, `VAT`, `_apply_discount`, `_discount_for`, `_tax`, `_vat`). This is a pure refactor: `order_total`, `invoice_total` and `render_invoice` must behave exactly as before for every input, including the errors they raise and their messages. The tests are in `tests/`.",
+  "start_must_pass": [
+    "python .hidden/check.py --part behavior"
+  ]
+}

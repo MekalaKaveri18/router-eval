@@ -1,0 +1,7 @@
+{
+  "id": "refactor-exporter-registry",
+  "type": "refactor",
+  "title": "Replace an if/elif format switch with a registry",
+  "prompt": "`reports/export.py` picks the output format with a long if/elif chain inside `export()`. Replace it with a registry:\n\n- a module-level dict `EXPORTERS` that maps a format name to a function `(rows) -> str`\n- a decorator `register_exporter(name)` that adds the decorated function to `EXPORTERS`, and raises `ValueError` if the name is already registered\n- `available_formats()` that returns the registered names, sorted\n- each existing format (csv, tsv, json, markdown) as its own registered function\n\n`export(rows, fmt)` must look the format up in `EXPORTERS` instead of using if/elif. This is a pure refactor: for every input, `export` must return exactly the same output as before and raise the same errors with the same messages. The tests are in `tests/`.",
+  "start_must_pass": ["python .hidden/check.py --part behavior"]
+}

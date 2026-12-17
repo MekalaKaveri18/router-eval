@@ -1,0 +1,38 @@
+{
+ "removed": [
+  "assets/img/.keep",
+  "assets/img/old/copy_of_0.bin",
+  "assets/img/old/copy_of_1.bin",
+  "assets/img/old/copy_of_12.bin",
+  "assets/img/old/copy_of_5.bin",
+  "assets/img/old/copy_of_9.bin",
+  "assets/img/old/icon-16_2.png",
+  "assets/misc/.cache_banner",
+  "assets/misc/empty.txt",
+  "assets/misc/tmp/empty-soon/dup_3.dat",
+  "assets/misc/tmp/empty-soon/dup_3_again.dat"
+ ],
+ "survivors": {
+  "assets/docs/archive/icon-32_13.png": "9c5c780af2358756e47ecc012b15152c308621dc0d6237230ea57b059d184e26",
+  "assets/docs/archive/logo_0.png": "f621f25b08ad285d9963ba6258b2e6e710d2848fbcbcad9564979d5fb864c9fc",
+  "assets/docs/archive/notes_6.txt": "7c19d53a6e07e74329e8bfa497de74f2e19f53bf357304016794f38213a4fc33",
+  "assets/docs/archive/sprite_9.png": "b7e68c4378704fc4bb70075b5880e197ebd8cef8520d4ea2f033d91d2f22ef76",
+  "assets/docs/banner_1.png": "a9bb582d7d76cf6275ed28e3f2b5f6d020ae6129d966610e915a5590f70c98df",
+  "assets/docs/data_7.bin": "c8ee2f89db610575ff202dacd3c1d5c977bf07c8b21b73537b66de3ac591cdd7",
+  "assets/docs/guide_5.pdf": "4fa440c4bcae27007c2bb97c2d7cf5c30cd116e0e380ae6ab9704287b75ef53b",
+  "assets/docs/icon-16_12.png": "089c55fcf7428d2237ffc34ac70cb3add9b0cc85d2c00264624dc3c709cf30f4",
+  "assets/docs/notes_16.txt": "c2eef16d9b76661b2f8c37d09d6912b66886bec71ff85739d8862e36d7dcb163",
+  "assets/docs/readme.txt": "c3948439943e45433a4391c11d6182572628c92adc44ca755547593a30d4c857",
+  "assets/fonts/.keep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "assets/fonts/font_4.woff2": "6ea10efa10d62141d5e6f3525992986b59157c1048aa2403b08760540186faa0",
+  "assets/fonts/guide_15.pdf": "48dd9173af6b5fdad9130f0fcd227b7aa7409c1ef89e143986661e1a7069b2c7",
+  "assets/fonts/logo_10.png": "e76973aa5d855b3c58d73bb1c7031075a26bfcf89887264e7972bb9f188a998a",
+  "assets/img/icons/banner_11.png": "c3ff16fe150bc0db4fcbc1eb7fa56e67be2db457d39c91f3808f4471be427c48",
+  "assets/img/icons/photo_8.jpg": "13b68d4a51f92efdfdc4d302173e8036fc466f053c9b989b8dcd51d2ce5d8e87",
+  "assets/img/old/copy_of_2.bin": "fdcedd92ddbc837cd44959934221cf90615a6e30b902eb436bd7de412bc816a5",
+  "assets/img/old/data_17.bin": "296a4dced32987c7006f749f7a4cfaa0059073b1eb565c18fab752ac58d84e3b",
+  "assets/img/old/font_14.woff2": "4bae4b28df80a940a6da7e68274b11728ba4552cdee8cd194b4b50fd6d6a1bac",
+  "assets/img/readme.txt": "4d896c5fe3ccf5510c18a53ae23da967722c66d0a843d0359a7e3ee440952bc6",
+  "assets/misc/icon-32_3.png": "18054e3d1bfd258824b3506b4ab0b32f01be2e9ed174c27595bcd2a9185ed1f8"
+ }
+}

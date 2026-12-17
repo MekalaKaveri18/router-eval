@@ -1,0 +1,6 @@
+{
+  "id": "tests-semver",
+  "type": "tests",
+  "title": "Write tests for SemVer precedence",
+  "prompt": "`semverlite.compare(a, b)` should order version strings by SemVer 2.0.0 precedence (section 11 of the spec; the rules are copied into the docstring of `semverlite/compare.py`). We have no tests for it yet, and users say prerelease ordering is sometimes wrong.\n\nWrite unit tests in `tests/test_compare.py`, using the standard `unittest` module, that pin down the documented behavior, including prerelease versions and build metadata. Do not change anything under `semverlite/`. If you find a case where the current code breaks the documented rules, keep the test that shows it (it is fine for it to fail now) and mention it in your final message.\n\nRun the tests with: `python -m unittest discover -s tests -t tests`"
+}

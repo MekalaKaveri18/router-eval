@@ -1,0 +1,6 @@
+{
+  "id": "bugfix-ttl-cache",
+  "type": "bugfix",
+  "title": "LRU cache with TTL: eviction order and expiry edge",
+  "prompt": "Bug report from a user of the `ttlcache` package in this repo:\n\n1. Calling `set()` on a key that is already in the cache does not count as a use. That key is still the first one evicted when the cache is full, even though it was just written.\n2. An entry is still returned at exactly its expiry time. Expiry should be inclusive: once `now >= expires_at`, the entry is gone.\n3. `key in cache` counts as a use and changes the eviction order. A membership check should not change the order.\n\nPlease fix the package. The existing tests are in `tests/`. Keep the public API the same."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "terminal-log-report",
+  "type": "terminal",
+  "title": "Server error report from rotated access logs",
+  "prompt": "The folder `logs/` holds rotated web server access logs: every file whose name starts with `access.log`. Files ending in `.gz` are gzip-compressed. A valid line looks like this:\n\n`203.0.113.7 - - [10/Dec/2026:13:55:36 +0000] \"GET /api/orders?id=3 HTTP/1.1\" 503 1234 \"-\" \"curl/8.5.0\"`\n\nSome lines are malformed (truncated or not log lines at all). Blank lines are neither valid nor malformed; ignore them.\n\nCreate two files:\n\n1. `report/errors_by_path.tsv`: for every valid request with a status from 500 to 599, count requests per path. The path is the request target without the query string (`/api/orders?id=3` counts as `/api/orders`). First line is the header `path<TAB>count`. Sort rows by count, highest first; break ties by path in plain byte order. Use tabs and `\\n` line endings.\n2. `report/skipped.txt`: the number of malformed lines across all the log files, as a bare integer.\n\nDo not change or delete anything in `logs/`."
+}

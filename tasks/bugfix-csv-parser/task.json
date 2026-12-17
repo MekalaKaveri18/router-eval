@@ -1,0 +1,6 @@
+{
+  "id": "bugfix-csv-parser",
+  "type": "bugfix",
+  "title": "CSV parser: escaped quotes, trailing empty field, CRLF",
+  "prompt": "Three bug reports against `minicsv.parse`:\n\n1. `parse('a,\"say \"\"hi\"\"\",c')` should give `[['a', 'say \"hi\"', 'c']]`, but the doubled quotes come out wrong.\n2. `parse('x,y,\\n')` drops the last, empty field. It should give `[['x', 'y', '']]`.\n3. Files with Windows line endings (`\\r\\n`) leave a `\\r` at the end of the last field of each row.\n\nFix the parser so it follows the rules in the module docstring. Keep the function signature and the `ValueError` for an unterminated quote."
+}

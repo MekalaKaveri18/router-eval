@@ -1,0 +1,500 @@
+{
+ "files": {
+  "user_1001.json": {
+   "email": "grace.berners-lee20@example.eu",
+   "first_name": "Grace",
+   "id": 1001,
+   "last_name": "Berners-Lee",
+   "schema": 2,
+   "signup_date": "2025-10-22",
+   "tags": [
+    "admin",
+    "newsletter"
+   ]
+  },
+  "user_1006.json": {
+   "email": "ada.lamarr30@example.eu",
+   "first_name": "Ada",
+   "id": 1006,
+   "last_name": "van der Lamarr",
+   "schema": 2,
+   "signup_date": "2025-01-17",
+   "tags": []
+  },
+  "user_1007.json": {
+   "email": "anita.lamarr32@example.eu",
+   "first_name": "Anita",
+   "id": 1007,
+   "last_name": "Lamarr",
+   "schema": 2,
+   "signup_date": "2025-11-27",
+   "tags": []
+  },
+  "user_1009.json": {
+   "email": "barbara.perlman44@example.eu",
+   "first_name": "Barbara",
+   "id": 1009,
+   "last_name": "van der Perlman",
+   "schema": 2,
+   "signup_date": "2025-05-12",
+   "tags": []
+  },
+  "user_1010.json": {
+   "email": "frances.lamarr4@example.eu",
+   "first_name": "Frances",
+   "id": 1010,
+   "last_name": "Lamarr",
+   "schema": 2,
+   "signup_date": "2025-03-05",
+   "tags": [
+    "eu",
+    "newsletter",
+    "trial"
+   ]
+  },
+  "user_1012.json": {
+   "email": "linus.torvalds40@example.eu",
+   "first_name": "Linus",
+   "id": 1012,
+   "last_name": "Torvalds",
+   "schema": 2,
+   "signup_date": "2025-12-13",
+   "tags": [
+    "admin",
+    "beta",
+    "newsletter"
+   ]
+  },
+  "user_1013.json": {
+   "email": "tim.turing17@example.eu",
+   "first_name": "Tim",
+   "id": 1013,
+   "last_name": "Turing",
+   "schema": 2,
+   "signup_date": "2025-08-03",
+   "tags": []
+  },
+  "user_1015.json": {
+   "email": "margaret.berners-lee36@example.eu",
+   "first_name": "Margaret",
+   "id": 1015,
+   "last_name": "",
+   "schema": 2,
+   "signup_date": "2025-01-13",
+   "tags": [
+    "trial"
+   ]
+  },
+  "user_1017.json": {
+   "email": "margaret.knuth41@example.eu",
+   "first_name": "Margaret",
+   "id": 1017,
+   "last_name": "Knuth",
+   "schema": 2,
+   "signup_date": "2025-07-08",
+   "tags": [
+    "admin",
+    "trial"
+   ]
+  },
+  "user_1018.json": {
+   "email": "frances.lovelace15@example.eu",
+   "first_name": "Frances",
+   "id": 1018,
+   "last_name": "Lovelace",
+   "schema": 2,
+   "signup_date": "2025-12-12",
+   "tags": []
+  },
+  "user_1021.json": {
+   "email": "tim.lamarr8@example.eu",
+   "first_name": "Tim",
+   "id": 1021,
+   "last_name": "Lamarr",
+   "schema": 2,
+   "signup_date": "2025-09-21",
+   "tags": [
+    "admin"
+   ]
+  },
+  "user_1022.json": {
+   "email": "barbara.thompson1@example.eu",
+   "first_name": "Barbara",
+   "id": 1022,
+   "last_name": "Thompson",
+   "schema": 2,
+   "signup_date": "2025-03-24",
+   "tags": []
+  },
+  "user_1027.json": {
+   "email": "dennis.liskov16@example.eu",
+   "first_name": "Dennis",
+   "id": 1027,
+   "last_name": "van der Liskov",
+   "schema": 2,
+   "signup_date": "2025-10-13",
+   "tags": []
+  },
+  "user_1031.json": {
+   "email": "sophie.borg18@example.eu",
+   "first_name": "Sophie",
+   "id": 1031,
+   "last_name": "Borg",
+   "schema": 2,
+   "signup_date": "2025-12-22",
+   "tags": []
+  },
+  "user_1033.json": {
+   "email": "dennis.torvalds39@example.eu",
+   "first_name": "Dennis",
+   "id": 1033,
+   "last_name": "Torvalds",
+   "schema": 2,
+   "signup_date": "2025-03-27",
+   "tags": []
+  },
+  "user_1034.json": {
+   "email": "barbara.hopper33@example.eu",
+   "first_name": "Barbara",
+   "id": 1034,
+   "last_name": "Hopper",
+   "schema": 2,
+   "signup_date": "2025-05-06",
+   "tags": []
+  },
+  "user_1035.json": {
+   "email": "barbara.hamilton9@example.eu",
+   "first_name": "Barbara",
+   "id": 1035,
+   "last_name": "van der Hamilton",
+   "schema": 2,
+   "signup_date": "2025-04-11",
+   "tags": []
+  },
+  "user_1037.json": {
+   "email": "anita.turing12@example.eu",
+   "first_name": "Anita",
+   "id": 1037,
+   "last_name": "Turing",
+   "schema": 2,
+   "signup_date": "2025-04-23",
+   "tags": []
+  },
+  "user_1038.json": {
+   "email": "dennis.liskov7@example.eu",
+   "first_name": "Dennis",
+   "id": 1038,
+   "last_name": "Liskov",
+   "schema": 2,
+   "signup_date": "2025-03-21",
+   "tags": []
+  },
+  "user_1045.json": {
+   "email": "margaret.knuth29@example.eu",
+   "first_name": "Margaret",
+   "id": 1045,
+   "last_name": "Knuth",
+   "schema": 2,
+   "signup_date": "2025-12-12",
+   "tags": [
+    "admin"
+   ]
+  },
+  "user_1046.json": {
+   "email": "jean.dijkstra45@example.eu",
+   "first_name": "Jean",
+   "id": 1046,
+   "last_name": "Dijkstra",
+   "schema": 2,
+   "signup_date": "2025-04-05",
+   "tags": []
+  },
+  "user_1047.json": {
+   "email": "radia.hamilton31@example.eu",
+   "first_name": "Radia",
+   "id": 1047,
+   "last_name": "Hamilton",
+   "schema": 2,
+   "signup_date": "2025-02-01",
+   "tags": [
+    "admin",
+    "trial"
+   ]
+  },
+  "user_1049.json": {
+   "email": "sophie.thompson10@example.eu",
+   "first_name": "Sophie",
+   "id": 1049,
+   "last_name": "Thompson",
+   "schema": 2,
+   "signup_date": "2025-07-03",
+   "tags": [
+    "admin",
+    "eu",
+    "trial"
+   ]
+  },
+  "user_1052.json": {
+   "email": "margaret.hamilton38@example.eu",
+   "first_name": "Margaret",
+   "id": 1052,
+   "last_name": "Hamilton",
+   "schema": 2,
+   "signup_date": "2025-09-08",
+   "tags": [
+    "admin",
+    "beta"
+   ]
+  },
+  "user_1054.json": {
+   "email": "ken.wilson22@example.eu",
+   "first_name": "Ken",
+   "id": 1054,
+   "last_name": "Wilson",
+   "schema": 2,
+   "signup_date": "2025-08-22",
+   "tags": [
+    "beta",
+    "eu"
+   ]
+  },
+  "user_1056.json": {
+   "email": "dennis.turing27@example.eu",
+   "first_name": "Dennis",
+   "id": 1056,
+   "last_name": "Turing",
+   "schema": 2,
+   "signup_date": "2025-12-15",
+   "tags": [
+    "trial"
+   ]
+  },
+  "user_1059.json": {
+   "email": "jean.liskov6@example.eu",
+   "first_name": "Jean",
+   "id": 1059,
+   "last_name": "Liskov",
+   "schema": 2,
+   "signup_date": "2025-10-09",
+   "tags": []
+  },
+  "user_1061.json": {
+   "email": "ken.thompson42@example.eu",
+   "first_name": "Ken",
+   "id": 1061,
+   "last_name": "Thompson",
+   "schema": 2,
+   "signup_date": "2025-07-07",
+   "tags": []
+  },
+  "user_1064.json": {
+   "email": "frances.lamarr35@example.eu",
+   "first_name": "Frances",
+   "id": 1064,
+   "last_name": "Lamarr",
+   "schema": 2,
+   "signup_date": "2025-02-01",
+   "tags": [
+    "newsletter"
+   ]
+  },
+  "user_1066.json": {
+   "email": "barbara.wilson19@example.eu",
+   "first_name": "Barbara",
+   "id": 1066,
+   "last_name": "Wilson",
+   "schema": 2,
+   "signup_date": "2025-03-25",
+   "tags": []
+  },
+  "user_1067.json": {
+   "email": "hedy.hopper14@example.eu",
+   "first_name": "Hedy",
+   "id": 1067,
+   "last_name": "",
+   "schema": 2,
+   "signup_date": "2025-05-24",
+   "tags": []
+  },
+  "user_1069.json": {
+   "email": "dennis.turing28@example.eu",
+   "first_name": "Dennis",
+   "id": 1069,
+   "last_name": "Turing",
+   "schema": 2,
+   "signup_date": "2025-04-28",
+   "tags": [
+    "admin",
+    "trial"
+   ]
+  },
+  "user_1073.json": {
+   "email": "dennis.hamilton43@example.eu",
+   "first_name": "Dennis",
+   "id": 1073,
+   "last_name": "Hamilton",
+   "schema": 2,
+   "signup_date": "2025-12-26",
+   "tags": []
+  },
+  "user_1075.json": {
+   "email": "edsger.dijkstra2@example.eu",
+   "first_name": "Edsger",
+   "id": 1075,
+   "last_name": "van der Dijkstra",
+   "schema": 2,
+   "signup_date": "2025-04-28",
+   "tags": [
+    "beta"
+   ]
+  },
+  "user_1077.json": {
+   "email": "radia.turing11@example.eu",
+   "first_name": "Radia",
+   "id": 1077,
+   "last_name": "Turing",
+   "schema": 2,
+   "signup_date": "2025-09-22",
+   "tags": []
+  },
+  "user_1080.json": {
+   "email": "anita.turing5@example.eu",
+   "first_name": "Anita",
+   "id": 1080,
+   "last_name": "Turing",
+   "schema": 2,
+   "signup_date": "2025-01-15",
+   "tags": [
+    "admin",
+    "newsletter"
+   ]
+  },
+  "user_1081.json": {
+   "email": "barbara.wilson34@example.eu",
+   "first_name": "Barbara",
+   "id": 1081,
+   "last_name": "Wilson",
+   "schema": 2,
+   "signup_date": "2025-04-28",
+   "tags": [
+    "admin",
+    "eu",
+    "newsletter"
+   ]
+  },
+  "user_1085.json": {
+   "email": "ken.sammet26@example.eu",
+   "first_name": "Ken",
+   "id": 1085,
+   "last_name": "Sammet",
+   "schema": 2,
+   "signup_date": "2025-09-10",
+   "tags": []
+  },
+  "user_1086.json": {
+   "email": "ken.borg23@example.eu",
+   "first_name": "Ken",
+   "id": 1086,
+   "last_name": "van der Borg",
+   "schema": 2,
+   "signup_date": "2025-03-02",
+   "tags": []
+  },
+  "user_1094.json": {
+   "email": "linus.lovelace25@example.eu",
+   "first_name": "Linus",
+   "id": 1094,
+   "last_name": "",
+   "schema": 2,
+   "signup_date": "2025-05-10",
+   "tags": [
+    "beta",
+    "eu"
+   ]
+  },
+  "user_1095.json": {
+   "email": "ken.hopper24@example.eu",
+   "first_name": "Ken",
+   "id": 1095,
+   "last_name": "Hopper",
+   "schema": 2,
+   "signup_date": "2025-05-08",
+   "tags": []
+  },
+  "user_1097.json": {
+   "email": "jean.perlman13@example.eu",
+   "first_name": "Jean",
+   "id": 1097,
+   "last_name": "Perlman",
+   "schema": 2,
+   "signup_date": "2025-01-03",
+   "tags": [
+    "eu",
+    "newsletter",
+    "trial"
+   ]
+  },
+  "user_1098.json": {
+   "email": "margaret.liskov21@example.eu",
+   "first_name": "Margaret",
+   "id": 1098,
+   "last_name": "Liskov",
+   "schema": 2,
+   "signup_date": "2025-11-14",
+   "tags": [
+    "admin",
+    "beta",
+    "trial"
+   ]
+  },
+  "user_1099.json": {
+   "email": "margaret.turing3@example.eu",
+   "first_name": "Margaret",
+   "id": 1099,
+   "last_name": "",
+   "schema": 2,
+   "signup_date": "2025-04-19",
+   "tags": [
+    "admin"
+   ]
+  },
+  "user_1104.json": {
+   "email": "jean.hopper37@example.eu",
+   "first_name": "Jean",
+   "id": 1104,
+   "last_name": "van der Hopper",
+   "schema": 2,
+   "signup_date": "2025-12-09",
+   "tags": [
+    "beta"
+   ]
+  },
+  "user_1106.json": {
+   "email": "hedy.lamarr0@example.eu",
+   "first_name": "Hedy",
+   "id": 1106,
+   "last_name": "Lamarr",
+   "schema": 2,
+   "signup_date": "2025-01-06",
+   "tags": [
+    "admin",
+    "eu"
+   ]
+  }
+ },
+ "report": {
+  "migrated": 46,
+  "removed_duplicates": [
+   1003,
+   1024,
+   1029,
+   1041,
+   1044,
+   1071,
+   1082,
+   1089,
+   1091,
+   1101
+  ]
+ }
+}

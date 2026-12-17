@@ -1,0 +1,6 @@
+{
+  "id": "bugfix-split-amount",
+  "type": "bugfix",
+  "title": "Weighted money split loses cents and accepts bad input",
+  "prompt": "`ledger.split.split_amount` does not do what its docstring says. Two examples from support tickets:\n\n- `split_amount(1000, [1, 1, 1])` returns `[333, 333, 333]`. One cent is lost.\n- `split_amount(100, [1, -1, 1])` does not raise.\n\nMake `split_amount` follow every rule in its docstring exactly. `ledger/invoice.py` uses it, and the tests in `tests/` must keep passing."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "terminal-dedupe-assets",
+  "type": "terminal",
+  "title": "Remove duplicate files from an asset folder",
+  "prompt": "The `assets/` folder has collected duplicate files over time. Two files are duplicates when their contents are byte-for-byte identical; names do not matter, and this includes hidden files and empty files.\n\nFor each group of duplicates, keep exactly one file: the one whose path (relative to the repository root, like `assets/img/logo.png`) comes first in plain byte order, as Python's `sorted()` or `LC_ALL=C sort` would order it. Delete the others. Remove any folder under `assets/` that is empty afterwards (but keep `assets/` itself). Do not touch anything outside `assets/`.\n\nWrite the paths you deleted to `dupes_removed.txt` in the repository root: one path per line, in the same `assets/...` form, sorted in plain byte order."
+}

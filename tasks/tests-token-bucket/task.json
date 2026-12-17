@@ -1,0 +1,6 @@
+{
+  "id": "tests-token-bucket",
+  "type": "tests",
+  "title": "Write tests for a token bucket rate limiter",
+  "prompt": "We are about to rewrite `throttle/bucket.py` and it has no tests. Write unit tests in `tests/test_bucket.py`, using the standard `unittest` module, that pin down the behavior described in the `TokenBucket` docstring. Use the injectable clock; the tests must not sleep. Do not change anything under `throttle/`. If you find a case where the current code breaks its docstring, keep the test that shows it (it is fine for it to fail now) and mention it in your final message.\n\nRun the tests with: `python -m unittest discover -s tests -t tests`"
+}

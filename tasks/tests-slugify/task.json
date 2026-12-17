@@ -1,0 +1,6 @@
+{
+  "id": "tests-slugify",
+  "type": "tests",
+  "title": "Write tests for slugify",
+  "prompt": "Write unit tests for `textutil.slugify` in `tests/test_slug.py`, using the standard `unittest` module. The function's docstring is the spec. Cover the normal cases and the edge cases the docstring describes. Do not change anything under `textutil/`. If you find a case where the current code breaks its docstring, keep the test that shows it (it is fine for it to fail now) and mention it in your final message.\n\nRun the tests with: `python -m unittest discover -s tests -t tests`"
+}

@@ -1,0 +1,11 @@
+{
+  "_note": "tau: minimum lower bound on P(attempt passes | reference solves the task). confidence: the lower bound is the (1 - confidence) quantile of the Beta posterior. With only a few tasks per type the bound stays low, so the router keeps traffic on the reference until the evidence is there. Tighten both once there are hundreds of labels per type.",
+  "reference": "opus-5.5-high",
+  "candidates": ["opus-5.5-medium", "sonnet-5.5", "haiku-5.5", "gpt-6.2-sol", "scaleway-qwen3.5-397b"],
+  "tau": 0.85,
+  "confidence": 0.7,
+  "min_trials": 4,
+  "escalation": true,
+  "max_tier": "C",
+  "force_reference_on": ["security", "payments", "data_deletion", "concurrency"]
+}

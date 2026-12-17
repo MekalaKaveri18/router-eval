@@ -1,0 +1,6 @@
+{
+  "id": "terminal-json-migrate",
+  "type": "terminal",
+  "title": "Migrate user JSON files to a new schema and remove duplicates",
+  "prompt": "`data/users/` holds one JSON file per user in the old (v1) schema:\n\n`{\"id\": 1001, \"full_name\": \"Ada Lovelace\", \"Email\": \" ADA@Example.eu \", \"signup\": \"2025-03-04T10:00:00Z\", \"updated_at\": \"2026-05-01T12:00:00Z\", \"tags\": \"beta, eu\"}`\n\nMigrate them in place to the v2 schema. Each remaining file must contain exactly these keys:\n\n- `schema`: the number 2\n- `id`: unchanged\n- `first_name`: the first word of `full_name`; `last_name`: the rest of `full_name` after the first word, joined by single spaces (\"\" when there is only one word)\n- `email`: `Email` with surrounding whitespace removed, lowercased\n- `signup_date`: the date part of `signup`, as `YYYY-MM-DD`\n- `tags`: the comma-separated `tags` as a list, each tag trimmed, empty tags and duplicates removed, sorted\n\nSome users exist more than once: same email after normalizing. For each such group, keep only the record with the latest `updated_at` and delete the files of the others. Keep the file names of the records you keep.\n\nFinally write `data/migration_report.json` with `{\"migrated\": <number of user files left>, \"removed_duplicates\": [<ids of deleted records, ascending>]}`."
+}
