@@ -10,9 +10,35 @@ No server-side fallbacks are enabled on purpose: a fallback would let a differen
 model answer and the eval would score the wrong model. A refusal is recorded as its
 own status instead.
 """
+import re
+import threading
+import time
 from dataclasses import dataclass, field
 
 from .config import api_key
+
+_PACE_LOCK = threading.Lock()
+_LAST_CALL = {}  # model id -> monotonic time of the last request, shared across threads
+
+
+def _pace(spec):
+    """Keep at least spec['min_seconds_between_calls'] between requests to one model,
+    so free tiers with a requests-per-minute limit are not tripped in the first place."""
+    gap = spec.get("min_seconds_between_calls")
+    if not gap:
+        return
+    with _PACE_LOCK:
+        key = spec["model"]
+        wait = _LAST_CALL.get(key, -1e9) + gap - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        _LAST_CALL[key] = time.monotonic()
+
+
+def _retry_delay(err, default=60.0):
+    """Seconds the provider asked us to wait (Google: RetryInfo.retryDelay)."""
+    m = re.search(r"retryDelay['\"]?\s*:\s*['\"](\d+(?:\.\d+)?)s", str(getattr(err, "body", "")) + str(err))
+    return float(m.group(1)) if m else default
 
 BASH_DESCRIPTION = (
     "Run a bash command in the repository root and return its combined stdout and stderr. "
@@ -134,16 +160,23 @@ class OpenAIProvider:
         kwargs[self.spec.get("max_tokens_param", "max_tokens")] = self.max_tokens
         if self.spec.get("reasoning_effort"):
             kwargs["reasoning_effort"] = self.spec["reasoning_effort"]
-        try:
-            resp = self.client.chat.completions.create(**kwargs)
-        except o.NotFoundError as e:
-            raise ProviderError(f"model not found: {e}") from e
-        except o.RateLimitError as e:
-            raise ProviderError(f"rate limited after retries: {e}") from e
-        except o.APIStatusError as e:
-            raise ProviderError(f"API error {e.status_code}: {e}") from e
-        except o.APIConnectionError as e:
-            raise ProviderError(f"connection error: {e}") from e
+        resp = None
+        for wait_round in range(self.spec.get("rate_limit_waits", 6) + 1):
+            _pace(self.spec)
+            try:
+                resp = self.client.chat.completions.create(**kwargs)
+                break
+            except o.RateLimitError as e:
+                # The SDK's own retries back off for seconds; per-minute quotas need ~1 min.
+                if wait_round == self.spec.get("rate_limit_waits", 6):
+                    raise ProviderError(f"rate limited after retries: {e}") from e
+                time.sleep(_retry_delay(e) + 1)
+            except o.NotFoundError as e:
+                raise ProviderError(f"model not found: {e}") from e
+            except o.APIStatusError as e:
+                raise ProviderError(f"API error {e.status_code}: {e}") from e
+            except o.APIConnectionError as e:
+                raise ProviderError(f"connection error: {e}") from e
         if not resp.choices:
             raise ProviderError("empty response (no choices)")
 

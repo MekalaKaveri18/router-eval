@@ -316,3 +316,37 @@ def test_openai_provider_echoes_provider_extras_back(monkeypatch):
     sent_back = prov.messages[2]["tool_calls"][0]
     assert sent_back["extra_content"] == {"google": {"thought_signature": "SIG123"}}
     assert sent_back["function"]["arguments"] == "{\"command\": \"ls\"}"
+
+
+def test_openai_provider_waits_out_rate_limits(monkeypatch):
+    """Free tiers limit requests per minute and ask for a ~50 s wait. The provider must
+    wait and retry instead of failing the attempt after the SDK's short retries."""
+    import httpx
+    import openai
+    from openai.types.chat import ChatCompletion
+    from harness import providers
+    from harness.providers import OpenAIProvider
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    spec = dict(MODELS["models"]["gemini-free"])
+    prov = OpenAIProvider(spec)
+    ok = ChatCompletion.model_validate({
+        "id": "c1", "object": "chat.completion", "created": 0, "model": "m",
+        "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "done"}}],
+        "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}})
+    req = httpx.Request("POST", "https://example.invalid")
+    body = [{"error": {"code": 429, "details": [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "50s"}]}}]
+    calls = {"n": 0}
+
+    def create(**kw):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            raise openai.RateLimitError("quota", response=httpx.Response(429, request=req), body=body)
+        return ok
+    slept = []
+    monkeypatch.setattr(prov.client.chat.completions, "create", create)
+    monkeypatch.setattr(providers.time, "sleep", lambda s: slept.append(s))
+    prov.start("sys", "x")
+    r = prov.step()
+    assert r.text == "done" and calls["n"] == 3
+    assert [s for s in slept if s >= 50] == [51, 51]  # Google's retryDelay plus 1 s, twice
