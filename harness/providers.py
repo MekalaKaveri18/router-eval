@@ -149,13 +149,13 @@ class OpenAIProvider:
 
         choice = resp.choices[0]
         msg = choice.message
-        assistant = {"role": "assistant", "content": msg.content or ""}
+        # Send the assistant turn back exactly as the provider returned it. Providers put
+        # required state in extra fields (Gemini: extra_content.google.thought_signature on
+        # each tool call); rebuilding the message from known fields would drop it.
+        assistant = msg.model_dump(exclude_none=True)
+        assistant["role"] = "assistant"
         calls = []
         if msg.tool_calls:
-            assistant["tool_calls"] = [
-                {"id": tc.id, "type": "function",
-                 "function": {"name": tc.function.name, "arguments": tc.function.arguments}}
-                for tc in msg.tool_calls]
             import json
             for tc in msg.tool_calls:
                 try:

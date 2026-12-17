@@ -291,3 +291,28 @@ def test_openai_provider_parses_sdk_completion(monkeypatch):
     assert r.usage["input"] == 200 and r.usage["cache_read"] == 300 and r.usage["output"] == 40
     prov.add_tool_results([("call_1", "/work", False), ("call_2", "error", True)])
     assert [m["role"] for m in prov.messages] == ["system", "user", "assistant", "tool", "tool"]
+
+
+def test_openai_provider_echoes_provider_extras_back(monkeypatch):
+    """Gemini's OpenAI-compatible API needs each tool call's thought_signature (in
+    extra_content) sent back on the next request, or it returns 400."""
+    from openai.types.chat import ChatCompletion
+    from harness.providers import OpenAIProvider
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    prov = OpenAIProvider(MODELS["models"]["gemini-free"])
+    comp = ChatCompletion.model_validate({
+        "id": "c1", "object": "chat.completion", "created": 0, "model": "gemini",
+        "choices": [{"index": 0, "finish_reason": "tool_calls", "message": {
+            "role": "assistant", "content": None,
+            "tool_calls": [{"id": "call_1", "type": "function",
+                            "function": {"name": "bash", "arguments": "{\"command\": \"ls\"}"},
+                            "extra_content": {"google": {"thought_signature": "SIG123"}}}]}}],
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+    })
+    monkeypatch.setattr(prov.client.chat.completions, "create", lambda **kw: comp)
+    prov.start("sys", "do it")
+    prov.step()
+    sent_back = prov.messages[2]["tool_calls"][0]
+    assert sent_back["extra_content"] == {"google": {"thought_signature": "SIG123"}}
+    assert sent_back["function"]["arguments"] == "{\"command\": \"ls\"}"
