@@ -18,10 +18,19 @@ def slugify(text, sep="-", max_len=None):
     - An input with no letters or digits gives "".
     """
     folded = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
-    slug = re.sub(r"[^a-z0-9]+", sep, folded.lower()).strip(sep)
+    slug = _trim(re.sub(r"[^a-z0-9]+", sep, folded.lower()), sep)
     if max_len is not None and len(slug) > max_len:
         cut = slug[:max_len]
         if slug[max_len] != sep and sep in cut:
             cut = cut[:cut.rfind(sep)]
-        slug = cut.strip(sep)
+        slug = _trim(cut, sep)
     return slug
+
+
+def _trim(s, sep):
+    """Remove whole copies of sep from both ends (str.strip would remove any of its characters)."""
+    while sep and s.startswith(sep):
+        s = s[len(sep):]
+    while sep and s.endswith(sep):
+        s = s[:-len(sep)]
+    return s
