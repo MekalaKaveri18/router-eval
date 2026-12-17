@@ -1,0 +1,31 @@
+{
+ "models": [
+  "haiku-5.5",
+  "opus-5.5-high",
+  "sonnet-5.5"
+ ],
+ "tasks": [
+  "bugfix-csv-parser",
+  "bugfix-split-amount",
+  "bugfix-ttl-cache",
+  "refactor-exporter-registry",
+  "refactor-extract-pricing",
+  "refactor-settings-dataclass",
+  "terminal-dedupe-assets",
+  "terminal-json-migrate",
+  "terminal-log-report",
+  "tests-semver",
+  "tests-slugify",
+  "tests-token-bucket"
+ ],
+ "attempts": 1,
+ "sandbox": "docker",
+ "reference": "opus-5.5-high",
+ "limits": {
+  "max_steps": 40,
+  "max_tokens": 200000,
+  "command_timeout": 120
+ },
+ "budget_usd": 4.5,
+ "hard_budget_usd": 5.0
+}

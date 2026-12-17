@@ -1,0 +1,28 @@
+{
+ "models": [
+  "gemini-free"
+ ],
+ "tasks": [
+  "bugfix-csv-parser",
+  "bugfix-split-amount",
+  "bugfix-ttl-cache",
+  "refactor-exporter-registry",
+  "refactor-extract-pricing",
+  "refactor-settings-dataclass",
+  "terminal-dedupe-assets",
+  "terminal-json-migrate",
+  "terminal-log-report",
+  "tests-semver",
+  "tests-slugify",
+  "tests-token-bucket"
+ ],
+ "attempts": 1,
+ "sandbox": "docker",
+ "reference": "opus-5.5-high",
+ "limits": {
+  "max_steps": 40,
+  "max_tokens": 200000,
+  "command_timeout": 120
+ },
+ "budget_usd": null
+}

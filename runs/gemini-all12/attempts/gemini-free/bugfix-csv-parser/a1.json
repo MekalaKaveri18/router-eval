@@ -1,0 +1,1058 @@
+{
+ "model": "gemini-free",
+ "model_id": "gemini-3.5-flash-lite",
+ "effort": null,
+ "task_id": "bugfix-csv-parser",
+ "task_type": "bugfix",
+ "attempt": 1,
+ "passed": false,
+ "sandbox": "docker",
+ "wall_seconds": 92.6,
+ "check_output_tail": " test_cases (test_hidden_parser.TestAgainstStdlib.test_cases) ... \n  test_cases (test_hidden_parser.TestAgainstStdlib.test_cases) (text='a\"b,c\\n') ... ERROR\ntest_empty_input (test_hidden_parser.TestAgainstStdlib.test_empty_input) ... ok\ntest_reported_examples (test_hidden_parser.TestAgainstStdlib.test_reported_examples) ... ok\ntest_unterminated_after_escaped_quote (test_hidden_parser.TestAgainstStdlib.test_unterminated_after_escaped_quote) ... ok\ntest_no_trailing_newline (test_parser.TestParse.test_no_trailing_newline) ... ok\ntest_quoted_comma (test_parser.TestParse.test_quoted_comma) ... ok\ntest_simple (test_parser.TestParse.test_simple) ... ok\ntest_unterminated (test_parser.TestParse.test_unterminated) ... ok\n\n======================================================================\nERROR: test_cases (test_hidden_parser.TestAgainstStdlib.test_cases) (text='a\"b,c\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/.hidden/tests/test_hidden_parser.py\", line 38, in test_cases\n    self.assertEqual(parse(text), reference(text))\n                     ^^^^^^^^^^^\n  File \"/work/minicsv/parser.py\", line 55, in parse\n    raise ValueError(\"unterminated quoted field\")\nValueError: unterminated quoted field\n\n----------------------------------------------------------------------\nRan 8 tests in 0.002s\n\nFAILED (errors=1)\n\n",
+ "status": "completed",
+ "error": null,
+ "steps": 25,
+ "tokens": {
+  "input": 66353,
+  "output": 4627,
+  "cache_read": 206320,
+  "cache_write": 0
+ },
+ "cost_usd": 0.0,
+ "agent_seconds": 86.2,
+ "final_text": "I have fixed all three reported bugs in `minicsv.parse`:\n\n1. **Doubled Quotes (`\"\"`)**: Updated the quoted state handler so that when a quote character `\"` is encountered inside quotes, we check if the next character is also `\"` (an escaped quote). If so, we append a literal quote to the field and skip the second quote; otherwise, we close the quoted field.\n2. **Trailing Empty Fields (`x,y,\\n`)**: Added tracking (`field_exists`) to distinguish between empty rows and records/fields that were started (such as after a trailing comma or newline before completion). This ensures trailing empty fields are correctly included in the row.\n3. **Windows Line Endings (`\\r\\n`)**: Handled `\\r` followed by `\\n` (and record endings) so that carriage returns are correctly treated as part of the line terminator rather than being left attached to the end of the last field.",
+ "trace": [
+  {
+   "step": 1,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 338,
+    "cache_read": 0,
+    "output": 15,
+    "cache_write": 0,
+    "prompt_total": 338
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.86,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_2213454626323271378",
+      "function": {
+       "arguments": "{\"command\":\"git status\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3tbmtZX+/QN+I302pXcnZb0iejU6U+iWesuZq6Km46Y4KRRpD2Yv7AVhryfu3x+4bBV/bh6IOxJ1wg/oYpdAq4kDC6plwrr/8SGPDUJAwb0C3oPRO464W26+44TRyQI4b6ejE/Bus4d3oNux1I3D5L9ktjHbN9OsI+xTN8s5vWticNDEd/WIAnF691kDoL5JN5q/s8B+KfFQMlAqCQ="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_2213454626323271378",
+     "command": "git status",
+     "output": "bash: line 1: git: command not found\n",
+     "exit_code": 127,
+     "timed_out": false,
+     "seconds": 0.14
+    }
+   ]
+  },
+  {
+   "step": 2,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 384,
+    "cache_read": 0,
+    "output": 28,
+    "cache_write": 0,
+    "prompt_total": 384
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 0.44,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_14301873304542242644",
+      "function": {
+       "arguments": "{\"command\":\"find . -maxdepth 2 -not -path '*/.*'\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3sp9heMnBD2jpOgmKywXtKVfziXUKifw8na8DfrOMz3AkLPdSsatIFTi0be0pDO+uBuHjjD0zK6DkF3izuJi4AbWiXifFLgTcGxlgb4uQAZhR3LSl6Bp/F+nkkZT5pCadNDPGXo44hfrvAByPoI+VuydFOAr7Jd+xkg0MOwCTkVzGVvEKorzxtK5Xo6LUDHaUnJ1Uhs2ks2En6WkXk="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_14301873304542242644",
+     "command": "find . -maxdepth 2 -not -path '*/.*'",
+     "output": ".\n./tests\n./tests/test_parser.py\n./minicsv\n./minicsv/__init__.py\n./minicsv/parser.py\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.17
+    }
+   ]
+  },
+  {
+   "step": 3,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 460,
+    "cache_read": 0,
+    "output": 20,
+    "cache_write": 0,
+    "prompt_total": 460
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 0.45,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_13224304772010334605",
+      "function": {
+       "arguments": "{\"command\":\"python3 -m unittest discover tests\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3udI5f9E87xxzTuwHgG9UDyDD4H2dMb3BpqfAc71r0J+hQD61b3pP9ZUo6CjThtGzzrA/J7Vro2jdbzLjD2bSez9kl4wc4Yqou5y5toUqkxTKUt+AGyO7ihJo1WPgWQokNLQ7JzGtcklul1FXGLTXcRQ7bn3mdZvPdN3Fddm/cXI6xfsEziO7a243T3AMrRNGyzlhvU9nOK84Ste0s="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_13224304772010334605",
+     "command": "python3 -m unittest discover tests",
+     "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.53
+    }
+   ]
+  },
+  {
+   "step": 4,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 514,
+    "cache_read": 0,
+    "output": 21,
+    "cache_write": 0,
+    "prompt_total": 514
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.09,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_7717092006305439982",
+      "function": {
+       "arguments": "{\"command\":\"cat minicsv/parser.py\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3u3CIantBNAZy80ZYHnwFBkft3QM3xaXXcw6yxTpG0WMUz3k2KvBpCDiy5yUZcf+FSgdpgvu46upm8oOHjO0JK+nXdNkfj8RVF2y0DcGRY1rVpI3gTP9y2TGzIHlPwxW4GKUStakZge+fGc2ZeQxCB5Mi/yQQSL2KqXk3dTdC0LWqZpWY7FjU39R0GRHS6f6pVKqVneRTeiKPso1Wc="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_7717092006305439982",
+     "command": "cat minicsv/parser.py",
+     "output": "\"\"\"A tiny CSV parser.\n\nRules (RFC 4180 style):\n- Fields are separated by commas. Records end with \\\\n or \\\\r\\\\n.\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\n and \\\\r\\\\n are\n  part of the field, and a doubled quote (\"\") stands for one quote character.\n- A quote character inside an unquoted field is just a literal character.\n- An empty line produces an empty record []. A newline at the very end of the input\n  does not start another record.\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\n- A quoted field that is never closed raises ValueError(\"unterminated quoted field\").\n\"\"\"\n\n\ndef parse(text):\n    rows, row, field = [], [], []\n    in_quotes = False\n    i = 0\n    while i < len(text):\n        ch = text[i]\n        if in_quotes:\n            if ch == '\"':\n                in_quotes = False\n            else:\n                field.append(ch)\n        else:\n            if ch == '\"':\n                in_quotes = True\n            elif ch == \",\":\n                row.append(\"\".join(field))\n                field = []\n            elif ch == \"\\n\":\n                if field:\n                    row.append(\"\".join(field))\n                field = []\n                rows.append(row)\n                row = []\n            else:\n                field.append(ch)\n        i += 1\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n    if field or row:\n        row.append(\"\".join(field))\n        rows.append(row)\n    return rows\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.16
+    }
+   ]
+  },
+  {
+   "step": 5,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 941,
+    "cache_read": 0,
+    "output": 21,
+    "cache_write": 0,
+    "prompt_total": 941
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 0.78,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_10563714683038034938",
+      "function": {
+       "arguments": "{\"command\":\"cat tests/test_parser.py\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3vARw/gJhuaLsO2wWRNdjcB953LrbPbLRBcnfnI3Q5gTItZfsKSZNWR1/bNBoKSdsTqV3b82Dv366MDdzHvrFbR4BCCp3bIeeJsa5RAyDcQrlGIgyZQmm+gMUE2QYvDLDUUhdoCsOimmY7eR9mdVeOdb+W9pCWid+sO6yHkLi4zAT7Jv8ZVqmKNV2lZjDWiqddc39OmMRmnDho4RNg="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_10563714683038034938",
+     "command": "cat tests/test_parser.py",
+     "output": "import unittest\n\nfrom minicsv import parse\n\n\nclass TestParse(unittest.TestCase):\n    def test_simple(self):\n        self.assertEqual(parse(\"a,b,c\\n1,2,3\\n\"), [[\"a\", \"b\", \"c\"], [\"1\", \"2\", \"3\"]])\n\n    def test_quoted_comma(self):\n        self.assertEqual(parse('\"a,b\",c'), [[\"a,b\", \"c\"]])\n\n    def test_no_trailing_newline(self):\n        self.assertEqual(parse(\"a,b\"), [[\"a\", \"b\"]])\n\n    def test_unterminated(self):\n        with self.assertRaises(ValueError):\n            parse('\"abc')\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.16
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 1150,
+    "cache_read": 0,
+    "output": 43,
+    "cache_write": 0,
+    "prompt_total": 1150
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 0.88,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_2501413537976883721",
+      "function": {
+       "arguments": "{\"command\":\"python3 -c \\\"from minicsv import parse; print(repr(parse('a,\\\\\\\"say \\\\\\\"\\\\\\\"hi\\\\\\\"\\\\\\\"\\\\\\\",c')))\\\"\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3sXduj6R8lWa9G+zL5I2bnOm8lO/GHW7wRCunyeLjAn62P035qsgbPxR0QXzuR+TYREvKc3iD0wL01C/QWWERBRcwEog+PwKZl/aDNeGUgB8vm+zcVTMNIUDmIg2hawWTkl21qLIsJup8VTgQ+WJrq1ET1KMpsOchEkqaCN18tQCiLjvufqvAl90Biyz/pFSWLK+tCo0mvDpQuT7IA="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_2501413537976883721",
+     "command": "python3 -c \"from minicsv import parse; print(repr(parse('a,\\\"say \\\"\\\"hi\\\"\\\"\\\",c')))\"",
+     "output": "[['a', 'say hi', 'c']]\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.17
+    }
+   ]
+  },
+  {
+   "step": 7,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 1215,
+    "cache_read": 0,
+    "output": 38,
+    "cache_write": 0,
+    "prompt_total": 1215
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 0.66,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_6481834197457365909",
+      "function": {
+       "arguments": "{\"command\":\"python3 -c \\\"from minicsv import parse; print(repr(parse('x,y,\\\\n')))\\\"\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3tuSi2cb9I3Ng7GL5178rrrMvpaGqJDIHtcWBcomkNeEybzpiV3RYdzSSjW+LRuWIdP+9syr7KATs4+oWOIyzgs9rxEib94WQMaQtgdOr2pwEhgYz3/X2x2bLjC3wcSoYX+ZbbN6GXYJ/ozHs3o1a+6gnBerQE0KAjfFZrpYVyDKcsNBQbGjicQP+9axa+3rhSjmEaOkXS48khOvRc="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_6481834197457365909",
+     "command": "python3 -c \"from minicsv import parse; print(repr(parse('x,y,\\n')))\"",
+     "output": "[['x', 'y']]\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.17
+    }
+   ]
+  },
+  {
+   "step": 8,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 1271,
+    "cache_read": 0,
+    "output": 40,
+    "cache_write": 0,
+    "prompt_total": 1271
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 15.7,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_10820947611397523328",
+      "function": {
+       "arguments": "{\"command\":\"python3 -c \\\"from minicsv import parse; print(repr(parse('a,b\\\\r\\\\n')))\\\"\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3t3gceqWibCqbzOi2bRT68PnyTBKMVhaZREUncJbfhfWfgN1We/X9pVSFsDsbSVZi7jl0/P7Kkb/EDQ8ymM/N++eJA0zB+C0rbwZM84Afbk5hViSRZbBg63pP3ofmJLNwXGrpLdq4S220bsoTF8c+TO+Q3HFsz3S33xRPxq3MPOVAMvWGxyAowpHbyMQVeyaKfJA+Ro9+ix7b8qeXA="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_10820947611397523328",
+     "command": "python3 -c \"from minicsv import parse; print(repr(parse('a,b\\r\\n')))\"",
+     "output": "[['a', 'b\\r']]\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.17
+    }
+   ]
+  },
+  {
+   "step": 9,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 1331,
+    "cache_read": 0,
+    "output": 53,
+    "cache_write": 0,
+    "prompt_total": 1331
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 25.7,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_13084076497703217631",
+      "function": {
+       "arguments": "{\"command\":\"python3 -c \\\"import csv, io; print(list(csv.reader(io.StringIO(',')))); print(list(csv.reader(io.StringIO('a,'))))\\\"\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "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"
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_13084076497703217631",
+     "command": "python3 -c \"import csv, io; print(list(csv.reader(io.StringIO(',')))); print(list(csv.reader(io.StringIO('a,'))))\"",
+     "output": "[['', '']]\n[['a', '']]\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.3
+    }
+   ]
+  },
+  {
+   "step": 10,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 11449,
+    "cache_read": 0,
+    "output": 43,
+    "cache_write": 0,
+    "prompt_total": 11449
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 0.91,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_2461573453659889872",
+      "function": {
+       "arguments": "{\"command\":\"python3 -c \\\"import csv, io; print(list(csv.reader(io.StringIO('x,y,\\\\n'))))\\\"\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3sRWtWl96gc6fl3SBanE6AnWiaAOxX8KHEspdRwQk3dzRcadMUcGhV9TaNvVcoRjrMW7Oqn8FVnhBFJVSZRRqezMZD3zOMMD8Tk0WiK4PvXRcjLkkCRaTB0GSTdJjyVvEtA9twa+YALGnJgB9jqzN9tB5ceCdYDs2X2o2R6bGxX3KOZb9+Gnx284UNTOk3SopAyO87cyrdSNz/ICA0="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_2461573453659889872",
+     "command": "python3 -c \"import csv, io; print(list(csv.reader(io.StringIO('x,y,\\n'))))\"",
+     "output": "[['x', 'y', '']]\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.23
+    }
+   ]
+  },
+  {
+   "step": 11,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 3419,
+    "cache_read": 8093,
+    "output": 609,
+    "cache_write": 0,
+    "prompt_total": 11512
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 5.95,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_4859955758892571853",
+      "function": {
+       "arguments": "{\"command\":\"python3 -c '\\ncode = \\\"\\\"\\\"\\\\\\\"\\\\\\\"\\\\\\\"A tiny CSV parser.\\n\\nRules (RFC 4180 style):\\n- Fields are separated by commas. Records end with \\\\\\\\n or \\\\\\\\r\\\\\\\\n.\\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\\\\\n and \\\\\\\\r\\\\\\\\n are\\n  part of the field, and a doubled quote (\\\\\\\"\\\\\\\"\\\\\\\") stands for one quote character.\\n- A quote character inside an unquoted field is just a literal character.\\n- An empty line produces an empty record []. A newline at the very end of the input\\n  does not start another record.\\n- A trailing comma means a last field that is empty: '\\\\''a,'\\\\'' is ['\\\\''a'\\\\'', '\\\\''\\\\''].\\n- A quoted field that is never closed raises ValueError(\\\\\\\"unterminated quoted field\\\\\\\").\\n\\\\\\\"\\\\\\\"\\\\\\\"\\n\\n\\ndef parse(text):\\n    rows, row, field = [], [], []\\n    in_quotes = False\\n    field_exists = False\\n    i = 0\\n    while i \\u003c len(text):\\n        ch = text[i]\\n        if in_quotes:\\n            if ch == '\\\\''\\\"'\\\\''':\\n                if i + 1 \\u003c len(text) and text[i + 1] == '\\\\''\\\"'\\\\''':\\n                    field.append('\\\\''\\\"'\\\\''')\\n                    i += 1\\n                else:\\n                    in_quotes = False\\n            else:\\n                field.append(ch)\\n        else:\\n            if ch == '\\\\''\\\"'\\\\''':\\n                in_quotes = True\\n                field_exists = True\\n            elif ch == \\\",\\\":\\n                row.append(\\\"\\\".join(field))\\n                field = []\\n                field_exists = False\\n            elif ch == \\\"\\\\\\\\n\\\" or ch == \\\"\\\\\\\\r\\\":\\n                if ch == \\\"\\\\\\\\r\\\" and i + 1 \\u003c len(text) and text[i + 1] == \\\"\\\\\\\\n\\\":\\n                    i += 1\\n                if not field_exists and not row:\\n                    rows.append([])\\n                else:\\n                    row.append(\\\"\\\".join(field))\\n                    rows.append(row)\\n                row = []\\n                field = []\\n                field_exists = False\\n            else:\\n                field.append(ch)\\n                field_exists = True\\n        i += 1\\n    if in_quotes:\\n        raise ValueError(\\\"unterminated quoted field\\\")\\n    if field_exists or row:\\n        row.append(\\\"\\\".join(field))\\n        rows.append(row)\\n    return rows\\n\\\"\\\"\\\"\\nwith open(\\\"minicsv/parser.py\\\", \\\"w\\\") as f:\\n    f.write(code)\\n'\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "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"
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_4859955758892571853",
+     "command": "python3 -c '\ncode = \"\"\"\\\"\\\"\\\"A tiny CSV parser.\n\nRules (RFC 4180 style):\n- Fields are separated by commas. Records end with \\\\n or \\\\r\\\\n.\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\n and \\\\r\\\\n are\n  part of the field, and a doubled quote (\\\"\\\"\\\") stands for one quote character.\n- A quote character inside an unquoted field is just a literal character.\n- An empty line produces an empty record []. A newline at the very end of the input\n  does not start another record.\n- A trailing comma means a last field that is empty: '\\''a,'\\'' is ['\\''a'\\'', '\\''\\''].\n- A quoted field that is never closed raises ValueError(\\\"unterminated quoted field\\\").\n\\\"\\\"\\\"\n\n\ndef parse(text):\n    rows, row, field = [], [], []\n    in_quotes = False\n    field_exists = False\n    i = 0\n    while i < len(text):\n        ch = text[i]\n        if in_quotes:\n            if ch == '\\''\"'\\''':\n                if i + 1 < len(text) and text[i + 1] == '\\''\"'\\''':\n                    field.append('\\''\"'\\''')\n                    i += 1\n                else:\n                    in_quotes = False\n            else:\n                field.append(ch)\n        else:\n            if ch == '\\''\"'\\''':\n                in_quotes = True\n                field_exists = True\n            elif ch == \",\":\n                row.append(\"\".join(field))\n                field = []\n                field_exists = False\n            elif ch == \"\\\\n\" or ch == \"\\\\r\":\n                if ch == \"\\\\r\" and i + 1 < len(text) and text[i + 1] == \"\\\\n\":\n                    i += 1\n                if not field_exists and not row:\n                    rows.append([])\n                else:\n                    row.append(\"\".join(field))\n                    rows.append(row)\n                row = []\n                field = []\n                field_exists = False\n            else:\n                field.append(ch)\n                field_exists = True\n        i += 1\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n    if field_exists or row:\n        row.append(\"\".join(field))\n        rows.append(row)\n    return rows\n\"\"\"\nwith open(\"minicsv/parser.py\", \"w\") as f:\n    f.write(code)\n'",
+     "output": "  File \"<string>\", line 2\n    code = \"\"\"\\\"\\\"\\\"A tiny CSV parser.\n           ^\nSyntaxError: unterminated triple-quoted string literal (detected at line 24)\nbash: -c: line 25: syntax error near unexpected token `('\nbash: -c: line 25: `                if i + 1 < len(text) and text[i + 1] == '\\''\"'\\''':'\n",
+     "exit_code": 2,
+     "timed_out": false,
+     "seconds": 0.2
+    }
+   ]
+  },
+  {
+   "step": 12,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 3936,
+    "cache_read": 10131,
+    "output": 579,
+    "cache_write": 0,
+    "prompt_total": 14067
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 2.09,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_14411592814966173896",
+      "function": {
+       "arguments": "{\"command\":\"python3 - \\u003c\\u003c 'EOF'\\nwith open(\\\"minicsv/parser.py\\\", \\\"w\\\") as f:\\n    f.write('''\\\"\\\"\\\"A tiny CSV parser.\\n\\nRules (RFC 4180 style):\\n- Fields are separated by commas. Records end with \\\\\\\\n or \\\\\\\\r\\\\\\\\n.\\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\\\\\n and \\\\\\\\r\\\\\\\\n are\\n  part of the field, and a doubled quote (\\\"\\\") stands for one quote character.\\n- A quote character inside an unquoted field is just a literal character.\\n- An empty line produces an empty record []. A newline at the very end of the input\\n  does not start another record.\\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\\n- A quoted field that is never closed raises ValueError(\\\"unterminated quoted field\\\").\\n\\\"\\\"\\\"\\n\\n\\ndef parse(text):\\n    rows, row, field = [], [], []\\n    in_quotes = False\\n    field_exists = False\\n    i = 0\\n    while i \\u003c len(text):\\n        ch = text[i]\\n        if in_quotes:\\n            if ch == '\\\"':\\n                if i + 1 \\u003c len(text) and text[i + 1] == '\\\"':\\n                    field.append('\\\"')\\n                    i += 1\\n                else:\\n                    in_quotes = False\\n            else:\\n                field.append(ch)\\n        else:\\n            if ch == '\\\"':\\n                in_quotes = True\\n                field_exists = True\\n            elif ch == \\\",\\\":\\n                row.append(\\\"\\\".join(field))\\n                field = []\\n                field_exists = False\\n            elif ch == \\\"\\\\n\\\" or ch == \\\"\\\\r\\\":\\n                if ch == \\\"\\\\r\\\" and i + 1 \\u003c len(text) and text[i + 1] == \\\"\\\\n\\\":\\n                    i += 1\\n                if not field_exists and not row:\\n                    rows.append([])\\n                else:\\n                    row.append(\\\"\\\".join(field))\\n                    rows.append(row)\\n                row = []\\n                field = []\\n                field_exists = False\\n            else:\\n                field.append(ch)\\n                field_exists = True\\n        i += 1\\n    if in_quotes:\\n        raise ValueError(\\\"unterminated quoted field\\\")\\n    if field_exists or row:\\n        row.append(\\\"\\\".join(field))\\n        rows.append(row)\\n    return rows\\n''')\\nEOF\\n\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqMCCqACAVjVB3sS7pDfDDxYdP87d2WxpbxYM5AZCn1bdV3tfaBqQgVMVQ86S1dVoT/PPH6ik5+ph3+o63Z7YlLDU4DZz8nm1/COv6mulatF5X1gdCWu6y1IGsorvBL/UofJiLfByar4yIcrk7yhMslNRkdJ06qFzqFpHnB1Rj6BHN8xKIEq5/fVreJAlpQoFhVoEYMEzUoFqGXNbttUX+HAdm5+G62W0RebEbOuhC/Q/x1zmObJaxXcrZqNmqEPcJDeUxUCYfUofV3AHoheNK3Nu1uRGMZ+DP+6ZwICH0IhGdHDSULAL0CFe0bYR6ZFqHGOOoWgyZdC894DZS1T6UF1NPz1lCh2zwvvOsZ7iN6I2dR6AQijD3RhLlzEwfwN58VYNa4h"
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_14411592814966173896",
+     "command": "python3 - << 'EOF'\nwith open(\"minicsv/parser.py\", \"w\") as f:\n    f.write('''\"\"\"A tiny CSV parser.\n\nRules (RFC 4180 style):\n- Fields are separated by commas. Records end with \\\\n or \\\\r\\\\n.\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\n and \\\\r\\\\n are\n  part of the field, and a doubled quote (\"\") stands for one quote character.\n- A quote character inside an unquoted field is just a literal character.\n- An empty line produces an empty record []. A newline at the very end of the input\n  does not start another record.\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\n- A quoted field that is never closed raises ValueError(\"unterminated quoted field\").\n\"\"\"\n\n\ndef parse(text):\n    rows, row, field = [], [], []\n    in_quotes = False\n    field_exists = False\n    i = 0\n    while i < len(text):\n        ch = text[i]\n        if in_quotes:\n            if ch == '\"':\n                if i + 1 < len(text) and text[i + 1] == '\"':\n                    field.append('\"')\n                    i += 1\n                else:\n                    in_quotes = False\n            else:\n                field.append(ch)\n        else:\n            if ch == '\"':\n                in_quotes = True\n                field_exists = True\n            elif ch == \",\":\n                row.append(\"\".join(field))\n                field = []\n                field_exists = False\n            elif ch == \"\\n\" or ch == \"\\r\":\n                if ch == \"\\r\" and i + 1 < len(text) and text[i + 1] == \"\\n\":\n                    i += 1\n                if not field_exists and not row:\n                    rows.append([])\n                else:\n                    row.append(\"\".join(field))\n                    rows.append(row)\n                row = []\n                field = []\n                field_exists = False\n            else:\n                field.append(ch)\n                field_exists = True\n        i += 1\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n    if field_exists or row:\n        row.append(\"\".join(field))\n        rows.append(row)\n    return rows\n''')\nEOF\n",
+     "output": "",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.23
+    }
+   ]
+  },
+  {
+   "step": 13,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 2541,
+    "cache_read": 12155,
+    "output": 20,
+    "cache_write": 0,
+    "prompt_total": 14696
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.08,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_4796666983410112144",
+      "function": {
+       "arguments": "{\"command\":\"python3 -m unittest discover tests\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3u49+QB/1SMoZxLv2KVCLfaRSiiLhGL8GelnkQXOKZYXd9hpx9O97VfpZDIaXvIA7tJ431enz6jmSNdoxqg7IOfhKQM9zTfi4qOSVgzdNxcOp7FZlRTRQ/dMs1vYwMMyidBMF95BASE7wPbCLudHL2wS29w3mxRZvsi+jf4++TvI7awLo7L3BzOVvZNmz8rhiV5dsY4v5/qJEg/6b0="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_4796666983410112144",
+     "command": "python3 -m unittest discover tests",
+     "output": "E\n======================================================================\nERROR: test_parser (unittest.loader._FailedTest.test_parser)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_parser\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 396, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 339, in _get_module_from_name\n    __import__(name)\n  File \"/work/tests/test_parser.py\", line 3, in <module>\n    from minicsv import parse\n  File \"/work/minicsv/__init__.py\", line 1, in <module>\n    from .parser import parse\n  File \"/work/minicsv/parser.py\", line 39\n    elif ch == \"\n               ^\nSyntaxError: unterminated string literal (detected at line 39)\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+     "exit_code": 1,
+     "timed_out": false,
+     "seconds": 0.25
+    }
+   ]
+  },
+  {
+   "step": 14,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 2871,
+    "cache_read": 12150,
+    "output": 603,
+    "cache_write": 0,
+    "prompt_total": 15021
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 2.91,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_8644783268244102739",
+      "function": {
+       "arguments": "{\"command\":\"python3 - \\u003c\\u003c 'EOF'\\nscript = '''\\nwith open(\\\"minicsv/parser.py\\\", \\\"w\\\") as f:\\n    f.write(\\\\'\\\\'\\\\'\\\\\\\\\\n\\\\\\\"\\\\\\\"\\\\\\\"A tiny CSV parser.\\n\\nRules (RFC 4180 style):\\n- Fields are separated by commas. Records end with \\\\\\\\n or \\\\\\\\r\\\\\\\\n.\\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\\\\\n and \\\\\\\\r\\\\\\\\n are\\n  part of the field, and a doubled quote (\\\"\\\") stands for one quote character.\\n- A quote character inside an unquoted field is just a literal character.\\n- An empty line produces an empty record []. A newline at the very end of the input\\n  does not start another record.\\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\\n- A quoted field that is never closed raises ValueError(\\\"unterminated quoted field\\\").\\n\\\\\\\"\\\\\\\"\\\\\\\"\\n\\n\\ndef parse(text):\\n    rows, row, field = [], [], []\\n    in_quotes = False\\n    field_exists = False\\n    i = 0\\n    while i \\u003c len(text):\\n        ch = text[i]\\n        if in_quotes:\\n            if ch == '\\\"':\\n                if i + 1 \\u003c len(text) and text[i + 1] == '\\\"':\\n                    field.append('\\\"')\\n                    i += 1\\n                else:\\n                    in_quotes = False\\n            else:\\n                field.append(ch)\\n        else:\\n            if ch == '\\\"':\\n                in_quotes = True\\n                field_exists = True\\n            elif ch == \\\",\\\":\\n                row.append(\\\"\\\".join(field))\\n                field = []\\n                field_exists = False\\n            elif ch == \\\"\\\\\\\\n\\\" or ch == \\\"\\\\\\\\r\\\":\\n                if ch == \\\"\\\\\\\\r\\\" and i + 1 \\u003c len(text) and text[i + 1] == \\\"\\\\\\\\n\\\":\\n                    i += 1\\n                if not field_exists and not row:\\n                    rows.append([])\\n                else:\\n                    row.append(\\\"\\\".join(field))\\n                    rows.append(row)\\n                row = []\\n                field = []\\n                field_exists = False\\n            else:\\n                field.append(ch)\\n                field_exists = True\\n        i += 1\\n    if in_quotes:\\n        raise ValueError(\\\"unterminated quoted field\\\")\\n    if field_exists or row:\\n        row.append(\\\"\\\".join(field))\\n        rows.append(row)\\n    return rows\\n\\\\\\\\\\\\'\\\\'\\\\'\\n)\\n'''\\nexec(script)\\nEOF\\n\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EocDCoQDAVjVB3t42u1Lc1a2iAxsUMIZcGyZCSSemkeriQlq21LLYuhKsd5sSTLGwU59qcbSed69cKlaxDGde6Qklx677WVidRn1w/gD7Ls3ZQvrUCiu50ZbBhj+HcBlkfIXdhXBg5TUK1KobIDbfZbUi4tfj27TozJ/h7ny79Hult4oAWHo1Rkjkuu+t7Fwgj4n+7NakZ8UfxfLcs0AVCD9Tqqj/ts8dhPkbJLsY3Ef/il5ksJdb89S1k51/XJOxddUkdPXJ+anckY+j1S9bvjdmq4Dc/O1GveGgF+c5/hmQRsPQj21u1MLnolTXXuqy5EXkFIzlhsYRHVRae3Lvo8qeno8bXnuxgIfCsb4AQzaNLLjzhLje7QqI2hMFZWG+7MIxuMem9MKpS0csEQAdLUnm3YiseZYwKCgTgHi09PGGawoWiO2BhuNeqUi+zfV2BNfbqFZY1kJ7gp1JKNEbGst7oUZo+oQX1QS9R8N1AH5bvd9jPE/A9XFvyOuPScEQhOyTsvA7el91A=="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_8644783268244102739",
+     "command": "python3 - << 'EOF'\nscript = '''\nwith open(\"minicsv/parser.py\", \"w\") as f:\n    f.write(\\'\\'\\'\\\\\n\\\"\\\"\\\"A tiny CSV parser.\n\nRules (RFC 4180 style):\n- Fields are separated by commas. Records end with \\\\n or \\\\r\\\\n.\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\n and \\\\r\\\\n are\n  part of the field, and a doubled quote (\"\") stands for one quote character.\n- A quote character inside an unquoted field is just a literal character.\n- An empty line produces an empty record []. A newline at the very end of the input\n  does not start another record.\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\n- A quoted field that is never closed raises ValueError(\"unterminated quoted field\").\n\\\"\\\"\\\"\n\n\ndef parse(text):\n    rows, row, field = [], [], []\n    in_quotes = False\n    field_exists = False\n    i = 0\n    while i < len(text):\n        ch = text[i]\n        if in_quotes:\n            if ch == '\"':\n                if i + 1 < len(text) and text[i + 1] == '\"':\n                    field.append('\"')\n                    i += 1\n                else:\n                    in_quotes = False\n            else:\n                field.append(ch)\n        else:\n            if ch == '\"':\n                in_quotes = True\n                field_exists = True\n            elif ch == \",\":\n                row.append(\"\".join(field))\n                field = []\n                field_exists = False\n            elif ch == \"\\\\n\" or ch == \"\\\\r\":\n                if ch == \"\\\\r\" and i + 1 < len(text) and text[i + 1] == \"\\\\n\":\n                    i += 1\n                if not field_exists and not row:\n                    rows.append([])\n                else:\n                    row.append(\"\".join(field))\n                    rows.append(row)\n                row = []\n                field = []\n                field_exists = False\n            else:\n                field.append(ch)\n                field_exists = True\n        i += 1\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n    if field_exists or row:\n        row.append(\"\".join(field))\n        rows.append(row)\n    return rows\n\\\\\\'\\'\\'\n)\n'''\nexec(script)\nEOF\n",
+     "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 66, in <module>\n  File \"<string>\", line 3\n    f.write('''\\\n            ^\nSyntaxError: unterminated triple-quoted string literal (detected at line 64)\n",
+     "exit_code": 1,
+     "timed_out": false,
+     "seconds": 0.2
+    }
+   ]
+  },
+  {
+   "step": 15,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 3616,
+    "cache_read": 12149,
+    "output": 603,
+    "cache_write": 0,
+    "prompt_total": 15765
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 2.28,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_7429185309844168874",
+      "function": {
+       "arguments": "{\"command\":\"cat \\u003c\\u003c 'EOF' \\u003e write_parser.py\\ncode = '''\\\"\\\"\\\"A tiny CSV parser.\\n\\nRules (RFC 4180 style):\\n- Fields are separated by commas. Records end with \\\\n or \\\\r\\\\n.\\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\n and \\\\r\\\\n are\\n  part of the field, and a doubled quote (\\\"\\\") stands for one quote character.\\n- A quote character inside an unquoted field is just a literal character.\\n- An empty line produces an empty record []. A newline at the very end of the input\\n  does not start another record.\\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\\n- A quoted field that is never closed raises ValueError(\\\"unterminated quoted field\\\").\\n\\\"\\\"\\\"\\n\\n\\ndef parse(text):\\n    rows, row, field = [], [], []\\n    in_quotes = False\\n    field_exists = False\\n    i = 0\\n    while i \\u003c len(text):\\n        ch = text[i]\\n        if in_quotes:\\n            if ch == '\\\"':\\n                if i + 1 \\u003c len(text) and text[i + 1] == '\\\"':\\n                    field.append('\\\"')\\n                    i += 1\\n                else:\\n                    in_quotes = False\\n            else:\\n                field.append(ch)\\n        else:\\n            if ch == '\\\"':\\n                in_quotes = True\\n                field_exists = True\\n            elif ch == \\\",\\\":\\n                row.append(\\\"\\\".join(field))\\n                field = []\\n                field_exists = False\\n            elif ch == \\\"\\\\n\\\" or ch == \\\"\\\\r\\\":\\n                if ch == \\\"\\\\r\\\" and i + 1 \\u003c len(text) and text[i + 1] == \\\"\\\\n\\\":\\n                    i += 1\\n                if not field_exists and not row:\\n                    rows.append([])\\n                else:\\n                    row.append(\\\"\\\".join(field))\\n                    rows.append(row)\\n                row = []\\n                field = []\\n                field_exists = False\\n            else:\\n                field.append(ch)\\n                field_exists = True\\n        i += 1\\n    if in_quotes:\\n        raise ValueError(\\\"unterminated quoted field\\\")\\n    if field_exists or row:\\n        row.append(\\\"\\\".join(field))\\n        rows.append(row)\\n    return rows\\n'''\\n\\nwith open(\\\"minicsv/parser.py\\\", \\\"w\\\") as f:\\n    f.write(code)\\nEOF\\npython3 write_parser.py\\nrm write_parser.py\\n\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "Eu8BCuwBAVjVB3tIukgra+w3US6nJPvPnxQiVlAWxzDdL1791ysfhpYeP1HeYRSDapCOK0vcFNi5ksRHssubgsiIqZ0E3IZgwfO5EvKsElpwICdAIjrlnDdkEN0gU3xsoOFyvGKCiIC140CPkD4+ZjQoKO5zDlOx+qJPZql3IM3aYgZ4b5nYKa8xh9/NJG8ddsSU3rNX8Z2fN9q5GpqwdZz9dWgRpmHOivghD+niCBeVpkv9Wwsme6JumU+N/TuTeKjUcdQQqgpbVzOH0B0k8WkEvbb6U6yxzbY+LX7m8qKzszeKUiXAJVzbT2tgYQ08q1Q="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_7429185309844168874",
+     "command": "cat << 'EOF' > write_parser.py\ncode = '''\"\"\"A tiny CSV parser.\n\nRules (RFC 4180 style):\n- Fields are separated by commas. Records end with \\n or \\r\\n.\n- A field may be wrapped in double quotes. Inside quotes, commas, \\n and \\r\\n are\n  part of the field, and a doubled quote (\"\") stands for one quote character.\n- A quote character inside an unquoted field is just a literal character.\n- An empty line produces an empty record []. A newline at the very end of the input\n  does not start another record.\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\n- A quoted field that is never closed raises ValueError(\"unterminated quoted field\").\n\"\"\"\n\n\ndef parse(text):\n    rows, row, field = [], [], []\n    in_quotes = False\n    field_exists = False\n    i = 0\n    while i < len(text):\n        ch = text[i]\n        if in_quotes:\n            if ch == '\"':\n                if i + 1 < len(text) and text[i + 1] == '\"':\n                    field.append('\"')\n                    i += 1\n                else:\n                    in_quotes = False\n            else:\n                field.append(ch)\n        else:\n            if ch == '\"':\n                in_quotes = True\n                field_exists = True\n            elif ch == \",\":\n                row.append(\"\".join(field))\n                field = []\n                field_exists = False\n            elif ch == \"\\n\" or ch == \"\\r\":\n                if ch == \"\\r\" and i + 1 < len(text) and text[i + 1] == \"\\n\":\n                    i += 1\n                if not field_exists and not row:\n                    rows.append([])\n                else:\n                    row.append(\"\".join(field))\n                    rows.append(row)\n                row = []\n                field = []\n                field_exists = False\n            else:\n                field.append(ch)\n                field_exists = True\n        i += 1\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n    if field_exists or row:\n        row.append(\"\".join(field))\n        rows.append(row)\n    return rows\n'''\n\nwith open(\"minicsv/parser.py\", \"w\") as f:\n    f.write(code)\nEOF\npython3 write_parser.py\nrm write_parser.py\n",
+     "output": "",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.17
+    }
+   ]
+  },
+  {
+   "step": 16,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 2234,
+    "cache_read": 14171,
+    "output": 20,
+    "cache_write": 0,
+    "prompt_total": 16405
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.14,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_3543736304982073030",
+      "function": {
+       "arguments": "{\"command\":\"python3 -m unittest discover tests\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3vQ9NwbQ9RIAMRxinrEeSFh1fp/IfsCHewp4tCLAIDfbqGW6e8lzFdKwczpsq7/h2iaHipJ9JtAYNqnnmPqPEyKcilX+UWdGNUmnvqNDMmoB53Z0E60Ddx6JmiSTk/JcNSdQbBNqypGiaQfMgNGesVT93iWmm5yH3cmaPZW8tbidmKIWPWi49QoQTb6izfX1aJxeD8Sr7yPST2HJuo="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_3543736304982073030",
+     "command": "python3 -m unittest discover tests",
+     "output": "E\n======================================================================\nERROR: test_parser (unittest.loader._FailedTest.test_parser)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_parser\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 396, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 339, in _get_module_from_name\n    __import__(name)\n  File \"/work/tests/test_parser.py\", line 3, in <module>\n    from minicsv import parse\n  File \"/work/minicsv/__init__.py\", line 1, in <module>\n    from .parser import parse\n  File \"/work/minicsv/parser.py\", line 43\n    elif ch == \"\n               ^\nSyntaxError: unterminated string literal (detected at line 43)\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+     "exit_code": 1,
+     "timed_out": false,
+     "seconds": 0.22
+    }
+   ]
+  },
+  {
+   "step": 17,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 2564,
+    "cache_read": 14166,
+    "output": 604,
+    "cache_write": 0,
+    "prompt_total": 16730
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 2.3,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_10359662213070973761",
+      "function": {
+       "arguments": "{\"command\":\"cat \\u003c\\u003c 'EOF' \\u003e write_parser.py\\ncode = r\\\"\\\"\\\"\\\"\\\"\\\"A tiny CSV parser.\\n\\nRules (RFC 4180 style):\\n- Fields are separated by commas. Records end with \\\\n or \\\\r\\\\n.\\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\n and \\\\r\\\\n are\\n  part of the field, and a doubled quote (\\\"\\\") stands for one quote character.\\n- A quote character inside an unquoted field is just a literal character.\\n- An empty line produces an empty record []. A newline at the very end of the input\\n  does not start another record.\\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\\n- A quoted field that is never closed raises ValueError(\\\"unterminated quoted field\\\").\\n\\\"\\\"\\\"\\n\\n\\ndef parse(text):\\n    rows, row, field = [], [], []\\n    in_quotes = False\\n    field_exists = False\\n    i = 0\\n    while i \\u003c len(text):\\n        ch = text[i]\\n        if in_quotes:\\n            if ch == '\\\"':\\n                if i + 1 \\u003c len(text) and text[i + 1] == '\\\"':\\n                    field.append('\\\"')\\n                    i += 1\\n                else:\\n                    in_quotes = False\\n            else:\\n                field.append(ch)\\n        else:\\n            if ch == '\\\"':\\n                in_quotes = True\\n                field_exists = True\\n            elif ch == \\\",\\\":\\n                row.append(\\\"\\\".join(field))\\n                field = []\\n                field_exists = False\\n            elif ch == \\\"\\\\n\\\" or ch == \\\"\\\\r\\\":\\n                if ch == \\\"\\\\r\\\" and i + 1 \\u003c len(text) and text[i + 1] == \\\"\\\\n\\\":\\n                    i += 1\\n                if not field_exists and not row:\\n                    rows.append([])\\n                else:\\n                    row.append(\\\"\\\".join(field))\\n                    rows.append(row)\\n                row = []\\n                field = []\\n                field_exists = False\\n            else:\\n                field.append(ch)\\n                field_exists = True\\n        i += 1\\n    if in_quotes:\\n        raise ValueError(\\\"unterminated quoted field\\\")\\n    if field_exists or row:\\n        row.append(\\\"\\\".join(field))\\n        rows.append(row)\\n    return rows\\n\\\"\\\"\\\"\\n\\nwith open(\\\"minicsv/parser.py\\\", \\\"w\\\") as f:\\n    f.write(code)\\nEOF\\npython3 write_parser.py\\nrm write_parser.py\\n\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EukCCuYCAVjVB3ttAd93Oro9hCU4QgdOtThXqRjLsD4bvmUkWBXE6A8EZRjlx18EEFdi6fxaI/pt3+efwRTFnj6ykXDPGnOGvBQU1kSqLjnCSNFhZ9KFhz+1WwQXF81Uc1f91rwW6do7hew6TYVBkvaD61AuCvjprA+6swPysWRXz2iDqaMcHxddOdUV9mtHMK86WzefhNpb11bhv/0Q+ZxnfUxOtol5nosp7tCIyv4tMvg672Y3trR6+EWJObiTZ7SEAPKI+TJN+Q2WZ0MyQBdcELOfku3/HAOEw0vNO4/TCKEzkOAXk48BE7DHKTUPy1ZOOM3W7RTZgRoFx0Rg129XqoWIw0yLHGJe34SaZgclIqyjAdt06uv07Q6PlZiZEdgNWww60kLOFvcW0wx0oESEBnkHI8TRQq2bKYLTZFLqTQMb9dsI4fJvMIvuFOcygkTDNjcnlRBwc7duU8DuThdDKpKPRWRwCWaEkQ=="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_10359662213070973761",
+     "command": "cat << 'EOF' > write_parser.py\ncode = r\"\"\"\"\"\"A tiny CSV parser.\n\nRules (RFC 4180 style):\n- Fields are separated by commas. Records end with \\n or \\r\\n.\n- A field may be wrapped in double quotes. Inside quotes, commas, \\n and \\r\\n are\n  part of the field, and a doubled quote (\"\") stands for one quote character.\n- A quote character inside an unquoted field is just a literal character.\n- An empty line produces an empty record []. A newline at the very end of the input\n  does not start another record.\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\n- A quoted field that is never closed raises ValueError(\"unterminated quoted field\").\n\"\"\"\n\n\ndef parse(text):\n    rows, row, field = [], [], []\n    in_quotes = False\n    field_exists = False\n    i = 0\n    while i < len(text):\n        ch = text[i]\n        if in_quotes:\n            if ch == '\"':\n                if i + 1 < len(text) and text[i + 1] == '\"':\n                    field.append('\"')\n                    i += 1\n                else:\n                    in_quotes = False\n            else:\n                field.append(ch)\n        else:\n            if ch == '\"':\n                in_quotes = True\n                field_exists = True\n            elif ch == \",\":\n                row.append(\"\".join(field))\n                field = []\n                field_exists = False\n            elif ch == \"\\n\" or ch == \"\\r\":\n                if ch == \"\\r\" and i + 1 < len(text) and text[i + 1] == \"\\n\":\n                    i += 1\n                if not field_exists and not row:\n                    rows.append([])\n                else:\n                    row.append(\"\".join(field))\n                    rows.append(row)\n                row = []\n                field = []\n                field_exists = False\n            else:\n                field.append(ch)\n                field_exists = True\n        i += 1\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n    if field_exists or row:\n        row.append(\"\".join(field))\n        rows.append(row)\n    return rows\n\"\"\"\n\nwith open(\"minicsv/parser.py\", \"w\") as f:\n    f.write(code)\nEOF\npython3 write_parser.py\nrm write_parser.py\n",
+     "output": "  File \"/work/write_parser.py\", line 1\n    code = r\"\"\"\"\"\"A tiny CSV parser.\n                  ^\nSyntaxError: invalid syntax\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.17
+    }
+   ]
+  },
+  {
+   "step": 18,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 3265,
+    "cache_read": 14165,
+    "output": 604,
+    "cache_write": 0,
+    "prompt_total": 17430
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 2.12,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_5349467621566026907",
+      "function": {
+       "arguments": "{\"command\":\"cat \\u003c\\u003c 'EOF' \\u003e write_parser.py\\ncode = r'''\\\"\\\"\\\"A tiny CSV parser.\\n\\nRules (RFC 4180 style):\\n- Fields are separated by commas. Records end with \\\\n or \\\\r\\\\n.\\n- A field may be wrapped in double quotes. Inside quotes, commas, \\\\n and \\\\r\\\\n are\\n  part of the field, and a doubled quote (\\\"\\\") stands for one quote character.\\n- A quote character inside an unquoted field is just a literal character.\\n- An empty line produces an empty record []. A newline at the very end of the input\\n  does not start another record.\\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\\n- A quoted field that is never closed raises ValueError(\\\"unterminated quoted field\\\").\\n\\\"\\\"\\\"\\n\\n\\ndef parse(text):\\n    rows, row, field = [], [], []\\n    in_quotes = False\\n    field_exists = False\\n    i = 0\\n    while i \\u003c len(text):\\n        ch = text[i]\\n        if in_quotes:\\n            if ch == '\\\"':\\n                if i + 1 \\u003c len(text) and text[i + 1] == '\\\"':\\n                    field.append('\\\"')\\n                    i += 1\\n                else:\\n                    in_quotes = False\\n            else:\\n                field.append(ch)\\n        else:\\n            if ch == '\\\"':\\n                in_quotes = True\\n                field_exists = True\\n            elif ch == \\\",\\\":\\n                row.append(\\\"\\\".join(field))\\n                field = []\\n                field_exists = False\\n            elif ch == \\\"\\\\n\\\" or ch == \\\"\\\\r\\\":\\n                if ch == \\\"\\\\r\\\" and i + 1 \\u003c len(text) and text[i + 1] == \\\"\\\\n\\\":\\n                    i += 1\\n                if not field_exists and not row:\\n                    rows.append([])\\n                else:\\n                    row.append(\\\"\\\".join(field))\\n                    rows.append(row)\\n                row = []\\n                field = []\\n                field_exists = False\\n            else:\\n                field.append(ch)\\n                field_exists = True\\n        i += 1\\n    if in_quotes:\\n        raise ValueError(\\\"unterminated quoted field\\\")\\n    if field_exists or row:\\n        row.append(\\\"\\\".join(field))\\n        rows.append(row)\\n    return rows\\n'''\\n\\nwith open(\\\"minicsv/parser.py\\\", \\\"w\\\") as f:\\n    f.write(code)\\nEOF\\npython3 write_parser.py\\nrm write_parser.py\\n\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EuABCt0BAVjVB3t047vHE4DBQApeGqZ+PMbBzEVb03MOHhtgdaI8UCrp9PAS0Hr+hKvFk00Um6I+VRzVYKZyCADNe8CiZSq9tf1FC6iqpV6IwaQEkfn5CvlXMFUPWs0gPh0PEuM2Ezzj4R+NGGhzK27RLO+VlwMozvKiZ2QTIp3Y+WLF72ppNUUep5R+kPhcs+122rJUWMm8vj7hSJrO/f3jy/aXPE846Lep+t1d/pYYirfSjScV9Jl8NSu0cEdYqEwJ93111BSM9tdRGApI8BYYmCV4EkogtfW2CIxm3hHeh2k="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_5349467621566026907",
+     "command": "cat << 'EOF' > write_parser.py\ncode = r'''\"\"\"A tiny CSV parser.\n\nRules (RFC 4180 style):\n- Fields are separated by commas. Records end with \\n or \\r\\n.\n- A field may be wrapped in double quotes. Inside quotes, commas, \\n and \\r\\n are\n  part of the field, and a doubled quote (\"\") stands for one quote character.\n- A quote character inside an unquoted field is just a literal character.\n- An empty line produces an empty record []. A newline at the very end of the input\n  does not start another record.\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\n- A quoted field that is never closed raises ValueError(\"unterminated quoted field\").\n\"\"\"\n\n\ndef parse(text):\n    rows, row, field = [], [], []\n    in_quotes = False\n    field_exists = False\n    i = 0\n    while i < len(text):\n        ch = text[i]\n        if in_quotes:\n            if ch == '\"':\n                if i + 1 < len(text) and text[i + 1] == '\"':\n                    field.append('\"')\n                    i += 1\n                else:\n                    in_quotes = False\n            else:\n                field.append(ch)\n        else:\n            if ch == '\"':\n                in_quotes = True\n                field_exists = True\n            elif ch == \",\":\n                row.append(\"\".join(field))\n                field = []\n                field_exists = False\n            elif ch == \"\\n\" or ch == \"\\r\":\n                if ch == \"\\r\" and i + 1 < len(text) and text[i + 1] == \"\\n\":\n                    i += 1\n                if not field_exists and not row:\n                    rows.append([])\n                else:\n                    row.append(\"\".join(field))\n                    rows.append(row)\n                row = []\n                field = []\n                field_exists = False\n            else:\n                field.append(ch)\n                field_exists = True\n        i += 1\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n    if field_exists or row:\n        row.append(\"\".join(field))\n        rows.append(row)\n    return rows\n'''\n\nwith open(\"minicsv/parser.py\", \"w\") as f:\n    f.write(code)\nEOF\npython3 write_parser.py\nrm write_parser.py\n",
+     "output": "",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.19
+    }
+   ]
+  },
+  {
+   "step": 19,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 3915,
+    "cache_read": 14163,
+    "output": 20,
+    "cache_write": 0,
+    "prompt_total": 18078
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.78,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_11012910820437597883",
+      "function": {
+       "arguments": "{\"command\":\"python3 -m unittest discover tests\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3t4IZL0DzIyFzvBUtNVHkmWxpavxheXEi7YcPzJiMYOFaaJTbr+m7R/Ru8c6HWY/w8BjmpWfpGXOARPPlqQeNOJvXjG4Ig9WZipyAiPQPTb8WW0bCh50cbiILdVEdCApVeMaesbreGA+qq9bEBZS0KYe/bfRO7rjGr0IMLpuTyuA4bpA9/h4D/bX7KvgjEp8laaOOkoJk8P+hd3zD0="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_11012910820437597883",
+     "command": "python3 -m unittest discover tests",
+     "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.2
+    }
+   ]
+  },
+  {
+   "step": 20,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 3976,
+    "cache_read": 14156,
+    "output": 21,
+    "cache_write": 0,
+    "prompt_total": 18132
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 3.16,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_2231059851782879486",
+      "function": {
+       "arguments": "{\"command\":\"cat tests/test_parser.py\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqcFCqQFAVjVB3uR8vx3E5skZZsKv69HLWQDMze6rmnHlXritbdxhQCZPjiGjHKK7fl2wBhgNv856Y7LGbcuadrWWd+OvO0eF0eSkgRfJT+cg6gSjXG6UUXNVvtjH0qEvU3a0e8lxzDYQWKiifhJpuwRzvs26ts0LJOMNbtOD5gqWxd1Z1vxxpqfV3CC11VKPVwzVw2TBTczcJvqOUTDnpjq10FuBvqnigdCxKHnezuwMRv5QkmDKkQw6DaXkuJUt2aQWgZIKG3LOfN3xvcTVVZud/UL1TgNYbG0JSFFS0rwaBecNHNuyVosctzuByo813OL6eW6+3jocE/AuB42luu28SSAiHQbQguVikVBOUr/huufbSM5n4HCJySH4WOrD9GeIrEmkXEsI0lIFczbvQb4azH0VmyYYRMVC7VLSqTOyXw4FHku7mkOzLRYV00/Rd5mbcdLzB9o3pQbO6FETZbDtXOx/CQy/9r7f/xF0N+FDijxCYlvLvF3UsxbHULEHg0FDq1Chso4Za7z0Mlvujtm+/Sok8h0OOlhhb1spPu/tGWvN5bdhg3oqUkphh1+BjVIT/Y7vlzEe5bN6JQEHdYTBwaiY6Std8aNIHKKjBjdnR9HOP4k1sDwn162WvvozZraTu8VtUZLASLYR88kPTNh3sRUGJ8LtN0Sua5IL6bCPhHxcd3HccKKJGi1AFiB9iaBPQnoUPPOui/TLCPc6SClOcAkuvqemut6NlbEXTnihJ3i9HWT7Qi5ii1JSSb5NM6o+jVZ0hlkK6qfWk0B7iTAgLlYjFlnJ2glT2QiKcIQl1wmS/agE18INoiot2iGW0xwtU3zMU2p4cFzZoWiTCOJMu2hK1ZOI2wsvMEivld+v0ahXcKh1QWW2deS4YRTQg4FDEfbdKcHtg=="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_2231059851782879486",
+     "command": "cat tests/test_parser.py",
+     "output": "import unittest\n\nfrom minicsv import parse\n\n\nclass TestParse(unittest.TestCase):\n    def test_simple(self):\n        self.assertEqual(parse(\"a,b,c\\n1,2,3\\n\"), [[\"a\", \"b\", \"c\"], [\"1\", \"2\", \"3\"]])\n\n    def test_quoted_comma(self):\n        self.assertEqual(parse('\"a,b\",c'), [[\"a,b\", \"c\"]])\n\n    def test_no_trailing_newline(self):\n        self.assertEqual(parse(\"a,b\"), [[\"a\", \"b\"]])\n\n    def test_unterminated(self):\n        with self.assertRaises(ValueError):\n            parse('\"abc')\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.14
+    }
+   ]
+  },
+  {
+   "step": 21,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 2347,
+    "cache_read": 16174,
+    "output": 361,
+    "cache_write": 0,
+    "prompt_total": 18521
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.77,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_422899525091405159",
+      "function": {
+       "arguments": "{\"command\":\"cat \\u003c\\u003c 'EOF' \\u003e tests/test_parser.py\\nimport unittest\\n\\nfrom minicsv import parse\\n\\n\\nclass TestTestParser(unittest.TestCase):\\n    def test_simple(self):\\n        self.assertEqual(parse(\\\"a,b,c\\\\n1,2,3\\\\n\\\"), [[\\\"a\\\", \\\"b\\\", \\\"c\\\"], [\\\"1\\\", \\\"2\\\", \\\"3\\\"]])\\n\\n    def test_quoted_comma(self):\\n        self.assertEqual(parse('\\\"a,b\\\",c'), [[\\\"a,b\\\", \\\"c\\\"]])\\n\\n    def test_no_trailing_newline(self):\\n        self.assertEqual(parse(\\\"a,b\\\"), [[\\\"a\\\", \\\"b\\\"]])\\n\\n    def test_unterminated(self):\\n        with self.assertRaises(ValueError):\\n            parse('\\\"abc')\\n\\n    def test_doubled_quotes_bug1(self):\\n        self.assertEqual(parse('a,\\\"say \\\"\\\"hi\\\"\\\"\\\",c'), [['a', 'say \\\"hi\\\"', 'c']])\\n\\n    def test_trailing_empty_field_bug2(self):\\n        self.assertEqual(parse('x,y,\\\\n'), [['x', 'y', '']])\\n\\n    def test_windows_line_endings_bug3(self):\\n        self.assertEqual(parse(\\\"a,b\\\\r\\\\n1,2\\\\r\\\\n\\\"), [['a', 'b'], ['1', '2']])\\n        self.assertEqual(parse(\\\"a,b\\\\r\\\\n\\\"), [['a', 'b']])\\n\\n\\nif __name__ == \\\"__main__\\\":\\n    unittest.main()\\nEOF\\n\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EukBCuYBAVjVB3u7l4LwIlGrxvvnAcTWdWLmQlX1M2Wave0ZSTxs9Gceq86BDq/zVx2t9NxgcrB3YheL8JZGFfFRWlvcMKeVRDfG4A/2u0nzwWbSSdI3tqakGliQrhvqhIZ+Z2qVdV6u7ZTRY8Lp6jj6OT9vcaH4LSDt5+OdrckNj5MYrV5FRz2Tf0kX1xku3mdObbYAl2xDZiRGP5vwo2BrBNA0f+tglOQaFkEoOiD65gpdKEJuOesb4ZMtW1mTrCLfuINoWqSYRZRm3w9hOHLQiHdZn4M+9nywkXeSxAZNgbRz1RAtggFzzbw="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_422899525091405159",
+     "command": "cat << 'EOF' > tests/test_parser.py\nimport unittest\n\nfrom minicsv import parse\n\n\nclass TestTestParser(unittest.TestCase):\n    def test_simple(self):\n        self.assertEqual(parse(\"a,b,c\\n1,2,3\\n\"), [[\"a\", \"b\", \"c\"], [\"1\", \"2\", \"3\"]])\n\n    def test_quoted_comma(self):\n        self.assertEqual(parse('\"a,b\",c'), [[\"a,b\", \"c\"]])\n\n    def test_no_trailing_newline(self):\n        self.assertEqual(parse(\"a,b\"), [[\"a\", \"b\"]])\n\n    def test_unterminated(self):\n        with self.assertRaises(ValueError):\n            parse('\"abc')\n\n    def test_doubled_quotes_bug1(self):\n        self.assertEqual(parse('a,\"say \"\"hi\"\"\",c'), [['a', 'say \"hi\"', 'c']])\n\n    def test_trailing_empty_field_bug2(self):\n        self.assertEqual(parse('x,y,\\n'), [['x', 'y', '']])\n\n    def test_windows_line_endings_bug3(self):\n        self.assertEqual(parse(\"a,b\\r\\n1,2\\r\\n\"), [['a', 'b'], ['1', '2']])\n        self.assertEqual(parse(\"a,b\\r\\n\"), [['a', 'b']])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\nEOF\n",
+     "output": "",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.19
+    }
+   ]
+  },
+  {
+   "step": 22,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 2760,
+    "cache_read": 16170,
+    "output": 20,
+    "cache_write": 0,
+    "prompt_total": 18930
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.14,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_2987688146696155374",
+      "function": {
+       "arguments": "{\"command\":\"python3 -m unittest discover tests\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqQBCqEBAVjVB3s9QAZ4VmE2/qHCOKe66K5KEmEw5MFw6JUJRYprZ0qwyZtWcXGHdNHChCYGnonevMCM1UVBCdIlyunt/pqBcGZxieN0ALuxWOrjWcx+oNGDoTJdsiR/JRJmY52cnHUn97A6fZRS+tjlja/PBhFrZS1C507yBXj/5pjtXYQzCZf4RyS7oUyp2J7ims8drMnVLj01KoVtRQAz0EvEcSg="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_2987688146696155374",
+     "command": "python3 -m unittest discover tests",
+     "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nOK\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.22
+    }
+   ]
+  },
+  {
+   "step": 23,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 2822,
+    "cache_read": 16162,
+    "output": 21,
+    "cache_write": 0,
+    "prompt_total": 18984
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.45,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_6275067736558283192",
+      "function": {
+       "arguments": "{\"command\":\"cat minicsv/parser.py\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EqkECqYEAVjVB3sMTM0vlEKbpJJ2Kl0ekJSxyw/B1K+lboncovl3oXvXtoKteuJJRyxmeaq5JAzUt1mUYz2nDXQmUg0Zaoup3F/YWm/b1E6btvmXljs7gNhT4cM9atNFr4x24SGD8qEDF4n5ST932qf07wR+G9XJtLq5x7JwoJaguplMRxYowdUj2enSKzW3perL6FBAmUWb4g3j+EAwJ8ZhCl9F1gEhvtl2eIgYroaKlBzheSuvFwVFPaUsyvDyPB3a5s0/85DZNMkbi9hhVO4+tSXt4ltqr5kVj0ViEEgqtBvEMuRxJsdvQuO4fNm3mf+atk7Y9keHb03y6Wfm8uu7a/JukBMv6+pA6u0HbmuouRuGA8Viq/x3dCYy9389jAmdF2qsanPzJA5nRMM49nzQv2C04Sr744eWAjoiStohrGbllRI4KgDgZPOq0ifyjiXGxe09lk/h7hiuGfXq9WMpTT1+wPfa/3/eovXrKMpk54JhgJCvYD2IFs1CdpKw/WctqrHQ4c6z6SF7ojWR6DPQ96irLbCeRiYZrOFbPsKUaj2D61MYVJAtRUKRvuwu+eRxw2SXh9zNn3Z8Vcto5sC24f+rJgjhbPhTRZ7Rxl+JIqFHIxFrucuHlfFjDwNsyhxi9XKMY4gTRMToQ4BDux+i89XN6yoWA7fZYkZi6A1KwboTbyMg+QcSkUeAqRu3/fcyb7bbM8hHaxQfV6CqDQFRv2KSfOYbPkGAVA=="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_6275067736558283192",
+     "command": "cat minicsv/parser.py",
+     "output": "\"\"\"A tiny CSV parser.\n\nRules (RFC 4180 style):\n- Fields are separated by commas. Records end with \\n or \\r\\n.\n- A field may be wrapped in double quotes. Inside quotes, commas, \\n and \\r\\n are\n  part of the field, and a doubled quote (\"\") stands for one quote character.\n- A quote character inside an unquoted field is just a literal character.\n- An empty line produces an empty record []. A newline at the very end of the input\n  does not start another record.\n- A trailing comma means a last field that is empty: 'a,' is ['a', ''].\n- A quoted field that is never closed raises ValueError(\"unterminated quoted field\").\n\"\"\"\n\n\ndef parse(text):\n    rows, row, field = [], [], []\n    in_quotes = False\n    field_exists = False\n    i = 0\n    while i < len(text):\n        ch = text[i]\n        if in_quotes:\n            if ch == '\"':\n                if i + 1 < len(text) and text[i + 1] == '\"':\n                    field.append('\"')\n                    i += 1\n                else:\n                    in_quotes = False\n            else:\n                field.append(ch)\n        else:\n            if ch == '\"':\n                in_quotes = True\n                field_exists = True\n            elif ch == \",\":\n                row.append(\"\".join(field))\n                field = []\n                field_exists = False\n            elif ch == \"\\n\" or ch == \"\\r\":\n                if ch == \"\\r\" and i + 1 < len(text) and text[i + 1] == \"\\n\":\n                    i += 1\n                if not field_exists and not row:\n                    rows.append([])\n                else:\n                    row.append(\"\".join(field))\n                    rows.append(row)\n                row = []\n                field = []\n                field_exists = False\n            else:\n                field.append(ch)\n                field_exists = True\n        i += 1\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n    if field_exists or row:\n        row.append(\"\".join(field))\n        rows.append(row)\n    return rows\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.14
+    }
+   ]
+  },
+  {
+   "step": 24,
+   "stop_reason": "tool_calls",
+   "text": "",
+   "usage": {
+    "input": 3483,
+    "cache_read": 16161,
+    "output": 20,
+    "cache_write": 0,
+    "prompt_total": 19644
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.72,
+   "assistant": {
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "id": "call_8670453785563869666",
+      "function": {
+       "arguments": "{\"command\":\"python3 -m unittest discover tests\"}",
+       "name": "bash"
+      },
+      "type": "function",
+      "extra_content": {
+       "google": {
+        "thought_signature": "EssBCsgBAVjVB3u9sHsO0C0pTajxoyAHBI/CBBYtESWlgNzR4dd7MCxiac+pNzb4kgPAmn50samrYMAtqE89D248d+CwDDXo57W7WIyu3V5fz2ucSU1YCotqtiNAIq/+eMylP6wK2AD4+EDylfeaHGgCEU4jS7deA337LmHGmGTQ4rG8Cpedua8NIsZxuEpTOng81s+6ssz5fygBsnsMBCSzjT9Usu89qGoyLDU75fe+x7IBURq6KA0TNnq9A2JZM8ctW1gpzuIlzFpOCls="
+       }
+      }
+     }
+    ]
+   },
+   "tools": [
+    {
+     "id": "call_8670453785563869666",
+     "command": "python3 -m unittest discover tests",
+     "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.000s\n\nOK\n",
+     "exit_code": 0,
+     "timed_out": false,
+     "seconds": 0.22
+    }
+   ]
+  },
+  {
+   "step": 25,
+   "stop_reason": "stop",
+   "text": "I have fixed all three reported bugs in `minicsv.parse`:\n\n1. **Doubled Quotes (`\"\"`)**: Updated the quoted state handler so that when a quote character `\"` is encountered inside quotes, we check if the next character is also `\"` (an escaped quote). If so, we append a literal quote to the field and skip the second quote; otherwise, we close the quoted field.\n2. **Trailing Empty Fields (`x,y,\\n`)**: Added tracking (`field_exists`) to distinguish between empty rows and records/fields that were started (such as after a trailing comma or newline before completion). This ensures trailing empty fields are correctly included in the row.\n3. **Windows Line Endings (`\\r\\n`)**: Handled `\\r` followed by `\\n` (and record endings) so that carriage returns are correctly treated as part of the line terminator rather than being left attached to the end of the last field.",
+   "usage": {
+    "input": 3551,
+    "cache_read": 16154,
+    "output": 200,
+    "cache_write": 0,
+    "prompt_total": 19705
+   },
+   "cost_usd": 0.0,
+   "model_seconds": 1.84,
+   "assistant": {
+    "content": "I have fixed all three reported bugs in `minicsv.parse`:\n\n1. **Doubled Quotes (`\"\"`)**: Updated the quoted state handler so that when a quote character `\"` is encountered inside quotes, we check if the next character is also `\"` (an escaped quote). If so, we append a literal quote to the field and skip the second quote; otherwise, we close the quoted field.\n2. **Trailing Empty Fields (`x,y,\\n`)**: Added tracking (`field_exists`) to distinguish between empty rows and records/fields that were started (such as after a trailing comma or newline before completion). This ensures trailing empty fields are correctly included in the row.\n3. **Windows Line Endings (`\\r\\n`)**: Handled `\\r` followed by `\\n` (and record endings) so that carriage returns are correctly treated as part of the line terminator rather than being left attached to the end of the last field.",
+    "role": "assistant",
+    "extra_content": {
+     "google": {
+      "thought_signature": "Ev8BCvwBAVjVB3tJg2R53nI6fJRcsFdP1p6OJBGzkmbpNSJLz6ONyYQ8iIhPaFKx8guqhXRPzHjRTQJb7H14l1PgSjg+heg6hVx9ZFYJfjPFP/aCrNaaHjE3d/Uy1Cv02ux2Rb7CNXrTo5ykLRA3nu/hnEdjmzlZo7QS0gdKQAil6hZIZLnrey0+TNyeuy9Hq4O0/d90XQ8qnAnFifgwehzlBcvZA0kIkXvhIvVkzreeVNgpFYOlVkNZexoVUdzDrcAVWClrAGmuV24kHrZlSAdMeT7nO75v/sTCTqmSwuSpz9pkxbwjMplO2KVOauwX1Y+FVdkA15/5m3NJkIVoS6hJ"
+     }
+    }
+   },
+   "tools": []
+  }
+ ]
+}
